@@ -130,6 +130,12 @@ The current theorem proves reachability, not how much information the seed contr
 
 This is an encoding-relative research criterion, not an invariant notion of information or a proof of spontaneous origin. A stronger algorithmic-information claim would require a fixed reference universal description language and conditional complexity; that quantity is not computable in general. The present bootstrap fails condition 1 by design, so it should be used as a reachability baseline. The next meaningful experiment is to implement one fixed relational constructor and search for compact seeds that cause it to build the interpreter, then prove the constructor's output and bound the seed description.
 
+### Constructor interface to implement
+
+The current `MetaRule` can only add a `RewriteRule` object already stored in its `rule` field. It cannot construct a rule from graph data, so changing only the seed would not yet exercise a constructor. The next model extension needs a fixed constructor action that takes a root identifier for a finite relational rule description and returns the corresponding `RewriteRule`. The description must encode the rule name and source state, action parameters, node and relation patterns, and ordered effects (including fresh-node declarations). Literal values and local variables must be distinguishable, and malformed or incomplete descriptions must be rejected without changing the active rule set.
+
+The constructor is sound when every accepted description produces exactly the rule whose fields it encodes; it is total on the declared well-formed description grammar; and its meta-transition changes only the active rule set. A follow-up proof should show that the generated rules preserve the Turing-encoding invariant and simulate the declared transition table. Only after this interface works should we compare the seed-description length against the generated rule-set length. A graph that merely stores a field-for-field copy of the five rules is a serialization baseline, not evidence of compression.
+
 No temporal variable is used. A machine step and a relational rewrite are paired by a binary relation; a run is a finite path in that relation.
 
 ## 5. Upper bound for effective rewrite systems
