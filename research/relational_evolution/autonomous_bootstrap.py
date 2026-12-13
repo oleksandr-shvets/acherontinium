@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .model import Environment, MetaRule, Node, SystemState, _matches, successors
+from .model import (
+    Environment,
+    MetaRule,
+    Node,
+    SystemState,
+    _matches,
+    decode_rule_description,
+    encode_rule_description,
+    successors,
+)
 from .turing import TMTransition, TuringMachine
 from .universal_interpreter import (
     decode_tape,
@@ -22,30 +31,55 @@ class BootstrapCertificate:
 
 
 def install_interpreter(
-    state: SystemState, env: Environment, max_nodes: int = 4096
+    state: SystemState,
+    env: Environment,
+    max_nodes: int = 4096,
+    *,
+    graph_descriptions: bool = False,
 ) -> tuple[SystemState, Environment, BootstrapCertificate]:
-    """Install the fixed interpreter from a data-only state and certify the path."""
+    """Install the fixed interpreter from a data-only state and certify the path.
+
+    With graph_descriptions=True, meta-rules contain only descriptor roots;
+    the rule bodies are decoded from the seed graph by the generic constructor.
+    """
     if state.rules or state.meta_rules:
         raise ValueError("Bootstrap input must contain data only, with no active rules")
     if any(node.id == "bootstrap" for node in state.nodes):
         raise ValueError("Bootstrap input already uses the reserved node id 'bootstrap'")
     rules = interpreter_rules()
     boot = Node("bootstrap", "boot")
-    meta_rules = tuple(
-        MetaRule(
-            name=f"install:{rule.name}",
-            trigger_state="boot",
-            action="add_rule",
-            rule=rule,
-        )
-        for rule in rules
-    )
+    descriptor_nodes: list[Node] = []
+    descriptor_relations = []
+    meta_rules = []
+    for index, rule in enumerate(rules):
+        if graph_descriptions:
+            root = f"rule-description:{index}"
+            nodes, relations = encode_rule_description(rule, root)
+            descriptor_nodes.extend(nodes)
+            descriptor_relations.extend(relations)
+            meta_rules.append(MetaRule(
+                name=f"construct:{rule.name}", trigger_state="boot",
+                action="construct_rule", descriptor_id=root,
+            ))
+        else:
+            meta_rules.append(MetaRule(
+                name=f"install:{rule.name}", trigger_state="boot",
+                action="add_rule", rule=rule,
+            ))
+    meta_rules = tuple(meta_rules)
+    existing_ids = {node.id for node in state.nodes}
+    collisions = existing_ids & {node.id for node in descriptor_nodes}
+    if collisions:
+        raise ValueError(f"Bootstrap descriptor ids collide with input nodes: {sorted(collisions)}")
     seed = SystemState.create(
-        (*state.nodes, boot), state.relations, rules=(), meta_rules=meta_rules
+        (*state.nodes, *descriptor_nodes, boot),
+        (*state.relations, *descriptor_relations), rules=(), meta_rules=meta_rules
     )
+    descriptor_states = {node.state for node in descriptor_nodes}
     env = replace(
         env,
-        allowed_states=env.allowed_states | {"boot"},
+        allowed_states=env.allowed_states | {"boot"} | descriptor_states,
+        allowed_relation_kinds=env.allowed_relation_kinds | {"describes-rule"},
         max_nodes=max_nodes,
         max_relations=max(2 * max_nodes, len(seed.relations) + 16),
     )
@@ -74,9 +108,10 @@ def install_interpreter(
             raise RuntimeError("Bootstrap meta-step unexpectedly changed program data or tape")
         if child.meta_rules != current.meta_rules:
             raise RuntimeError("Bootstrap meta-step unexpectedly changed the meta-program")
-        expected = next(
-            meta.rule for meta in current.meta_rules
-            if meta.name == name and meta.rule is not None
+        expected_meta = next(meta for meta in current.meta_rules if meta.name == name)
+        expected = (
+            expected_meta.rule if expected_meta.rule is not None
+            else decode_rule_description(current, expected_meta.descriptor_id or "")
         )
         if expected.name not in added or child.rules != tuple(sorted((*current.rules, expected))):
             raise RuntimeError("Bootstrap step installed a rule other than its declared payload")
@@ -130,7 +165,9 @@ def demo():
     )
     encoded_program, env = encode_program_and_input(machine, "")
     initial = SystemState.create(encoded_program.nodes, encoded_program.relations)
-    booted, env, certificate = install_interpreter(initial, env)
+    booted, env, certificate = install_interpreter(
+        initial, env, graph_descriptions=True
+    )
     final, trace, halted = run_interpreter(booted, env)
     return initial, booted, final, certificate, trace, halted
 

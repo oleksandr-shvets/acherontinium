@@ -213,7 +213,7 @@ Each rule starts at the unique `controller`. Its shared pattern follows `pc` to 
 
 The two extension rules splice the new cell between the current boundary-adjacent cell and its sentinel. On a valid deterministic table, one row and one direction match; the chain determines whether a move uses an interior or extension rule. The five bootstrap meta-rules that install these object-level rules are separate from this list.
 
-`autonomous_bootstrap.py` starts with a data-only state and uses five internal meta-rules to install that interpreter, then executes the stored table. Its `BootstrapCertificate` checks every edge in the displayed installation path and the exact final rule set. The bootstrap meta-program already contains the interpreter rules, so this demonstrates reachability by a declared program, not spontaneous discovery.
+`autonomous_bootstrap.py` starts with a data-only state and uses five internal meta-rules to install that interpreter, then executes the stored table. In its graph-description mode, each meta-rule points to a rule description in the graph; the generic `construct_rule` action decodes the description and adds the validated rule. `BootstrapCertificate` checks every edge in the displayed path and the exact final rule set. The descriptions currently contain a lossless JSON copy of each target rule, so this is a constructor/serialization baseline, not spontaneous discovery or compression.
 
 Run the built-in demonstration from the repository root:
 

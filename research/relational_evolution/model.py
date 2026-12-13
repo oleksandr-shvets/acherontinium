@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from itertools import permutations
+import json
 from typing import Iterable, Literal, Union
 
 
@@ -81,9 +82,126 @@ class RewriteRule:
 class MetaRule:
     name: str
     trigger_state: str
-    action: Literal["add_rule", "remove_rule"]
+    action: Literal["add_rule", "remove_rule", "construct_rule"]
     rule: RewriteRule | None = None
     rule_name: str | None = None
+    descriptor_id: str | None = None
+
+
+def encode_rule_description(rule: RewriteRule, root_id: str) -> tuple[tuple[Node, ...], tuple[Relation, ...]]:
+    """Encode a RewriteRule as a root node linked to a typed JSON payload node.
+
+    This is a lossless serialization baseline. The payload is stored in a node
+    state (not its identifier), so node relabeling preserves its semantics.
+    """
+    effects: list[dict[str, str]] = []
+    for effect in rule.effects:
+        if isinstance(effect, StateEffect):
+            effects.append({"type": "state", "variable": effect.variable, "state": effect.state})
+        elif isinstance(effect, CreateNodeEffect):
+            effects.append({"type": "create", "variable": effect.variable, "state": effect.state})
+        elif isinstance(effect, RelationEffect):
+            effects.append({
+                "type": "relation", "action": effect.action, "source": effect.source,
+                "kind": effect.kind, "target": effect.target,
+            })
+        else:
+            raise TypeError(f"Unsupported rule effect: {type(effect).__name__}")
+    data = {
+        "name": rule.name,
+        "source_state": rule.source_state,
+        "action": rule.action,
+        "target_state": rule.target_state,
+        "relation_kind": rule.relation_kind,
+        "context_nodes": [[item.variable, item.state] for item in rule.context_nodes],
+        "context_relations": [[item.source, item.kind, item.target] for item in rule.context_relations],
+        "relation_source_variable": rule.relation_source_variable,
+        "relation_target_variable": rule.relation_target_variable,
+        "effects": effects,
+    }
+    payload = json.dumps(data, sort_keys=True, separators=(",", ":"))
+    payload_id = f"{root_id}:payload"
+    return (
+        (Node(root_id, "rule-description"), Node(payload_id, f"rule-description-payload:{payload}")),
+        (Relation(root_id, "describes-rule", payload_id),),
+    )
+
+
+def decode_rule_description(state: "SystemState", root_id: str) -> RewriteRule:
+    """Decode one well-formed rule-description subgraph or raise ValueError."""
+    nodes = {node.id: node for node in state.nodes}
+    if root_id not in nodes or nodes[root_id].state != "rule-description":
+        raise ValueError("Missing rule-description root")
+    targets = [
+        edge.target for edge in state.relations
+        if edge.source == root_id and edge.kind == "describes-rule"
+    ]
+    if len(targets) != 1 or targets[0] not in nodes:
+        raise ValueError("Rule-description root must link to exactly one payload")
+    prefix = "rule-description-payload:"
+    payload_state = nodes[targets[0]].state
+    if not payload_state.startswith(prefix):
+        raise ValueError("Rule-description payload has the wrong node type")
+    try:
+        data = json.loads(payload_state[len(prefix):])
+        if set(data) != {
+            "name", "source_state", "action", "target_state", "relation_kind",
+            "context_nodes", "context_relations", "relation_source_variable",
+            "relation_target_variable", "effects",
+        }:
+            raise ValueError("Unexpected rule-description fields")
+        string_fields = (
+            "name", "source_state", "action", "relation_source_variable",
+        )
+        if any(not isinstance(data[field], str) for field in string_fields):
+            raise ValueError("Rule-description scalar fields must be strings")
+        if data["target_state"] is not None and not isinstance(data["target_state"], str):
+            raise ValueError("target_state must be a string or null")
+        if data["relation_kind"] is not None and not isinstance(data["relation_kind"], str):
+            raise ValueError("relation_kind must be a string or null")
+        if data["relation_target_variable"] is not None and not isinstance(data["relation_target_variable"], str):
+            raise ValueError("relation_target_variable must be a string or null")
+        if data["action"] not in {"set_state", "add_node", "add_relation", "remove_relation", "apply_effects"}:
+            raise ValueError("Unknown rewrite action")
+        if not isinstance(data["context_nodes"], list) or not isinstance(data["context_relations"], list) or not isinstance(data["effects"], list):
+            raise ValueError("Rule pattern and effect fields must be lists")
+        for item in data["context_nodes"]:
+            if not isinstance(item, list) or len(item) != 2 or not isinstance(item[0], str):
+                raise ValueError("Malformed node pattern")
+            if item[1] is not None and not isinstance(item[1], str):
+                raise ValueError("Node pattern state must be a string or null")
+        for item in data["context_relations"]:
+            if not isinstance(item, list) or len(item) != 3 or not all(isinstance(value, str) for value in item):
+                raise ValueError("Malformed relation pattern")
+        context_nodes = tuple(NodePattern(variable, label) for variable, label in data["context_nodes"])
+        context_relations = tuple(RelationPattern(source, kind, target) for source, kind, target in data["context_relations"])
+        effects: list[RuleEffect] = []
+        for item in data["effects"]:
+            if item["type"] == "state" and set(item) == {"type", "variable", "state"}:
+                if not isinstance(item["variable"], str) or not isinstance(item["state"], str):
+                    raise ValueError("Malformed state effect")
+                effects.append(StateEffect(item["variable"], item["state"]))
+            elif item["type"] == "create" and set(item) == {"type", "variable", "state"}:
+                if not isinstance(item["variable"], str) or not isinstance(item["state"], str):
+                    raise ValueError("Malformed node-creation effect")
+                effects.append(CreateNodeEffect(item["variable"], item["state"]))
+            elif item["type"] == "relation" and set(item) == {"type", "action", "source", "kind", "target"}:
+                if item["action"] not in {"add", "remove"} or not all(
+                    isinstance(item[field], str) for field in ("source", "kind", "target")
+                ):
+                    raise ValueError("Malformed relation effect")
+                effects.append(RelationEffect(item["action"], item["source"], item["kind"], item["target"]))
+            else:
+                raise ValueError("Malformed rule effect")
+        return RewriteRule(
+            name=data["name"], source_state=data["source_state"], action=data["action"],
+            target_state=data["target_state"], relation_kind=data["relation_kind"],
+            context_nodes=context_nodes, context_relations=context_relations,
+            relation_source_variable=data["relation_source_variable"],
+            relation_target_variable=data["relation_target_variable"], effects=tuple(effects),
+        )
+    except (KeyError, TypeError, json.JSONDecodeError) as error:
+        raise ValueError("Malformed rule-description payload") from error
 
 
 @dataclass(frozen=True)
@@ -190,6 +308,8 @@ def validate(state: SystemState, env: Environment) -> bool:
     if len({rule.name for rule in state.meta_rules}) != len(state.meta_rules):
         return False
     for rule in state.rules:
+        if rule.action not in {"set_state", "add_node", "add_relation", "remove_relation", "apply_effects"}:
+            return False
         if rule.source_state not in env.allowed_states:
             return False
         if rule.action in ("set_state", "add_node") and rule.target_state not in env.allowed_states:
@@ -249,11 +369,18 @@ def validate(state: SystemState, env: Environment) -> bool:
             return False
         for effect in rule.effects:
             if isinstance(effect, (StateEffect, CreateNodeEffect)):
+                if not isinstance(effect.variable, str) or not isinstance(effect.state, str):
+                    return False
                 if effect.state not in env.allowed_states:
                     return False
                 if isinstance(effect, StateEffect) and effect.variable not in effect_variables:
                     return False
             elif isinstance(effect, RelationEffect):
+                if effect.action not in {"add", "remove"} or not all(
+                    isinstance(value, str)
+                    for value in (effect.source, effect.kind, effect.target)
+                ):
+                    return False
                 if effect.kind not in env.allowed_relation_kinds:
                     return False
                 if effect.source not in effect_variables or effect.target not in effect_variables:
@@ -261,9 +388,20 @@ def validate(state: SystemState, env: Environment) -> bool:
     for meta in state.meta_rules:
         if meta.trigger_state not in env.allowed_states:
             return False
-        if meta.action == "add_rule" and meta.rule is None:
-            return False
-        if meta.action == "remove_rule" and meta.rule_name is None:
+        if meta.action == "add_rule":
+            if meta.rule is None or meta.rule_name is not None or meta.descriptor_id is not None:
+                return False
+        elif meta.action == "remove_rule":
+            if meta.rule_name is None or meta.rule is not None or meta.descriptor_id is not None:
+                return False
+        elif meta.action == "construct_rule":
+            if meta.descriptor_id is None or meta.rule is not None or meta.rule_name is not None:
+                return False
+            try:
+                decode_rule_description(state, meta.descriptor_id)
+            except ValueError:
+                return False
+        else:
             return False
     return True
 
@@ -444,9 +582,17 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
     for meta in state.meta_rules:
         if meta.trigger_state not in present:
             continue
-        if meta.action == "add_rule" and meta.rule is not None and meta.rule.name not in rule_names:
+        addition: RewriteRule | None = None
+        if meta.action == "add_rule" and meta.rule is not None:
+            addition = meta.rule
+        elif meta.action == "construct_rule" and meta.descriptor_id is not None:
+            try:
+                addition = decode_rule_description(state, meta.descriptor_id)
+            except ValueError:
+                continue
+        if addition is not None and addition.name not in rule_names:
             candidate = SystemState.create(
-                state.nodes, state.relations, (*state.rules, meta.rule), state.meta_rules
+                state.nodes, state.relations, (*state.rules, addition), state.meta_rules
             )
         elif meta.action == "remove_rule" and meta.rule_name in rule_names:
             candidate = SystemState.create(
@@ -459,7 +605,7 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
             continue
         if validate(candidate, env):
             change = (
-                f"add rule {meta.rule.name}" if meta.action == "add_rule"
+                f"add rule {addition.name}" if addition is not None
                 else f"remove rule {meta.rule_name}"
             )
             key = (repr(candidate), True, meta.name, ())
