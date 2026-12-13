@@ -549,7 +549,7 @@ The next step is to determine whether a more general relational propagation mode
 
 ---
 
-**Project:** UARS Theory  
+**Project:** Acherontinium  
 **Research Domain:** Relational Gravity  
 **Concept:** UARS Relational Gravity (URG)  
 **Document:** Observable Differences and Experimental Constraints  

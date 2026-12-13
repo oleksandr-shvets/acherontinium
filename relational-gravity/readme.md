@@ -277,7 +277,7 @@ The objective is to develop a rigorous mathematical framework before making clai
 
 ---
 
-**Project:** UARS Theory  
+**Project:** Acherontinium  
 **Research Domain:** Relational Gravity  
 **Concept:** UARS Relational Gravity (URG)  
 **Status:** Research Hypothesis  

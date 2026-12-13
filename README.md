@@ -1,4 +1,4 @@
-# ACHERONT: UARS — Universal Atemporal Relational Substrate (ontology)
+# Acherontinium: UARS — Universal Atemporal Relational Substrate (ontology)
 **AlphaXiv paper:** [Acheront — Effective Geometry from Quotient Curvature](https://www.alphaxiv.org/abs/2612.acheront-effective-geometry-quotient-curvature) 
 ### Toward an Atemporal Computational Ontology of Emergent Space-Time and Physical Reality
 ---    
@@ -10,7 +10,7 @@
 
 ## Abstract
 
-This paper introduces Acheront (UARS — Universal Atemporal Relational Substrate), a conceptual theory proposing that physical space-time and physical interactions may emerge from a more fundamental, atemporal relational computational structure.
+This document introduces Acherontinium, a research project centered on UARS (Universal Atemporal Relational Substrate), a conceptual theory proposing that physical space-time and physical interactions may emerge from a more fundamental, atemporal relational computational structure.
 
 The central hypothesis is that the foundational substrate of physical reality does not require a pre-existing spatial geometry or temporal dimension. Instead, it is conceived as a universal computational structure characterized by relational organization, computational universality, and structural generativity.
 

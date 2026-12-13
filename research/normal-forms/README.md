@@ -3,7 +3,7 @@
 ## Relational Normalization as a Foundation for Emergent Physical Structures
 
 **Status:** Research proposal / early-stage theoretical framework  
-**Project:** Universal Atemporal Relational Substrate (UARS)
+**Project:** Acherontinium
 **Related research direction:** UARS Relational Gravity (URG)
 
 ---

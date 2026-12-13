@@ -1,9 +1,9 @@
-# UARS & URG
+# Acherontinium — UARS & URG
 ## A Relational Approach to the Foundations of Reality and Gravity
 
 **Research Overview**  
 **Author:** Oleksandr A. Shvets  
-**Project:** UARS — Universal Atemporal Relational Substrate
+**Project:** Acherontinium
 **Research Direction:** URG — UARS Relational Gravity  
 **Version:** 0.1.0  
 **Status:** Conceptual Research / Open Theoretical Investigation
@@ -254,7 +254,7 @@ Scientific criticism and independent verification are considered essential compo
 
 ## 7. Project and Contact
 
-**Project:** UARS — Universal Atemporal Relational Substrate
+**Project:** Acherontinium
 
 **Research Direction:** UARS Relational Gravity (URG)
 

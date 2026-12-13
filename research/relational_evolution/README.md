@@ -1,7 +1,7 @@
 # Autonomous Evolution of Relational Computational Systems
 
 **Status:** Research model and experimental-environment specification (v0.1)
-**Project:** UARS / Relational Normal Forms
+**Project:** Acherontinium / Relational Normal Forms
 **Epistemic status:** Formal-computational proposal. This model does not establish that UARS exists or that its rewrite steps are physical events.
 
 ## 1. Purpose
