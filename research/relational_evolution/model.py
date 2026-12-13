@@ -469,18 +469,59 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
 
 
 def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
-    """Exact canonical encoding under node relabeling (factorial, small systems only)."""
+    """Canonicalize node labels and local rule variables (small systems only)."""
     if len(state.nodes) > max_nodes:
         raise ValueError(f"RNF-S exact canonicalization limited to {max_nodes} nodes")
     ordered_nodes = tuple(sorted(state.nodes))
     best: tuple | None = None
 
-    def effect_key(effect: RuleEffect) -> tuple:
-        if isinstance(effect, StateEffect):
-            return ("state", effect.variable, effect.state)
-        if isinstance(effect, CreateNodeEffect):
-            return ("create_node", effect.variable, effect.state)
-        return ("relation", effect.action, effect.source, effect.kind, effect.target)
+    def rule_key(rule: RewriteRule) -> tuple:
+        variables = {"$self": "$self"}
+
+        def variable_key(name: str) -> str:
+            if name not in variables:
+                variables[name] = f"$v{len(variables) - 1}"
+            return variables[name]
+
+        context_relations = tuple(
+            (variable_key(pattern.source), pattern.kind, variable_key(pattern.target))
+            for pattern in rule.context_relations
+        )
+        context_nodes = tuple(
+            (variable_key(pattern.variable), pattern.state)
+            for pattern in rule.context_nodes
+        )
+        # Fresh RHS binders are alpha-renamed before encoding their uses.
+        for effect in rule.effects:
+            if isinstance(effect, CreateNodeEffect):
+                variable_key(effect.variable)
+
+        effects: list[tuple] = []
+        for effect in rule.effects:
+            if isinstance(effect, StateEffect):
+                effects.append(("state", variable_key(effect.variable), effect.state))
+            elif isinstance(effect, CreateNodeEffect):
+                effects.append(("create_node", variable_key(effect.variable), effect.state))
+            else:
+                effects.append((
+                    "relation", effect.action,
+                    variable_key(effect.source), effect.kind,
+                    variable_key(effect.target),
+                ))
+
+        return (
+            rule.name, rule.source_state, rule.action, rule.target_state, rule.relation_kind,
+            context_nodes, context_relations,
+            variable_key(rule.relation_source_variable),
+            None if rule.relation_target_variable is None else variable_key(rule.relation_target_variable),
+            tuple(effects),
+        )
+
+    def meta_rule_key(meta: MetaRule) -> tuple:
+        return (
+            meta.name, meta.trigger_state, meta.action, meta.rule_name,
+            None if meta.rule is None else rule_key(meta.rule),
+        )
 
     for ordering in permutations(ordered_nodes):
         labels = {node.id: index for index, node in enumerate(ordering)}
@@ -488,30 +529,8 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
         relation_part = tuple(sorted(
             (labels[e.source], e.kind, labels[e.target]) for e in state.relations
         ))
-        rule_part = tuple(sorted(
-            (
-                r.name, r.source_state, r.action, r.target_state, r.relation_kind,
-                tuple((p.variable, p.state) for p in r.context_nodes),
-                tuple((p.source, p.kind, p.target) for p in r.context_relations),
-                r.relation_source_variable, r.relation_target_variable,
-                tuple(effect_key(effect) for effect in r.effects),
-            )
-            for r in state.rules
-        ))
-        meta_part = tuple(sorted(
-            (
-                m.name, m.trigger_state, m.action, m.rule_name,
-                None if m.rule is None else (
-                    m.rule.name, m.rule.source_state, m.rule.action,
-                    m.rule.target_state, m.rule.relation_kind,
-                    tuple((p.variable, p.state) for p in m.rule.context_nodes),
-                    tuple((p.source, p.kind, p.target) for p in m.rule.context_relations),
-                    m.rule.relation_source_variable, m.rule.relation_target_variable,
-                    tuple(effect_key(effect) for effect in m.rule.effects),
-                ),
-            )
-            for m in state.meta_rules
-        ))
+        rule_part = tuple(sorted(rule_key(rule) for rule in state.rules))
+        meta_part = tuple(sorted(meta_rule_key(meta) for meta in state.meta_rules))
         candidate = (node_part, relation_part, rule_part, meta_part)
         if best is None or candidate < best:
             best = candidate

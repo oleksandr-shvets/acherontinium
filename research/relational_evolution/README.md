@@ -193,6 +193,8 @@ Rewrite rules can require a left-hand-side context pattern: node-state constrain
 
 `Exploration` retains one representative per discovered RNF class. `check_rnf_congruence` checks every node renaming of one small configuration; `check_exploration_congruence` applies that check to all retained representatives and verifies that canonical RNF keys and successor classes are preserved. The exhaustive permutation checks are intended for small structures, like the current exact canonicalizer.
 
+RNF canonicalization alpha-renames local variables in rule patterns and effects. Rule and meta-rule names remain semantic identifiers, since meta-rules can refer to them by name.
+
 Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) gives the construction and a one-step soundness/completeness argument; `turing.py` generates a machine-specific rule set and demonstrates a right-boundary extension.
 
 `universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
