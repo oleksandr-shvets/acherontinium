@@ -1,7 +1,7 @@
 # Relational Encoding of a Turing Tape
 
-**Status:** Exact simulation and bootstrap reachability theorems (v0.3)
-**Scope:** Deterministic, single-tape Turing machines with left/right/stay moves
+**Status:** Exact simulation and bootstrap reachability theorems; k-tape extensions (v0.4)
+**Scope:** Deterministic Turing machines with left/right/stay moves; one tape in Sections 1–5, k tapes in Sections 6–8
 
 ## 1. Machine-specific encoding
 
@@ -160,3 +160,63 @@ This establishes a fixed universal relational interpreter at the computational l
 The current `Environment` imposes finite `max_nodes` and `max_relations` limits, which restrict the configurations a run may contain. These are useful experimental cutoffs, but a machine with fixed structural caps is not the unbounded tape model used in the proof. The `max_depth` and `max_expansions` values limit search; they can truncate an exploration without changing the underlying rewrite relation. Exact RNF canonicalization also has a node-count limit in the implementation. Remove or abstract these implementation bounds before using the executable explorer for unbounded universality claims.
 
 The enumerator's breadth-first layers are metalevel bookkeeping. The mathematical model itself uses only $C\to_R C'$ and finite reachability $C\to_R^* C'$; neither introduces a physical time coordinate. The standard Turing-machine presentation likewise describes configurations and a one-step relation: [UC Davis, Theory of Computation notes](https://web.cs.ucdavis.edu/~doty/ecs120slides/08a_TuringMachines-deck.html).
+
+## 6. k tapes with atomic steps
+
+Let \(k\ge1\) and \(\delta:(Q\setminus F)\times\Gamma^k\rightharpoonup Q\times\Gamma^k\times\{L,R,S\}^k\). A configuration consists of a state \(q\) and, for each \(i<k\), a tape \(\tau_i\) and a head position \(h_i\).
+
+**Encoding.** Extend the data graph of Section 3 as follows. There are \(k\) disjoint `next` chains, one per tape, each with its own two boundary nodes. The controller has one `head_i` edge into chain \(i\). Each transition-row node has one `from` and one `to` edge and, for every \(i\), one `reads_i`, `writes_i` and `moves_i` edge. For \(k=1\) the index is omitted.
+
+**Rules.** `ktape.py` builds one rule for each element of the \(k\)-fold product of the five tape fragments (right, right-extend, left, left-extend, stay), giving \(5^k\) rules. A fragment rewrites the symbol under head \(i\) and moves or extends chain \(i\); the combined rule changes `pc` once. For \(k=1\) the result equals `interpreter_rules()`.
+
+### Theorem 2 — exact one-step correspondence for k tapes
+
+For every valid \(k\)-tape encoding, an undefined transition has no successor, and a defined transition has exactly one successor up to fresh-node renaming, which is a valid encoding of the prescribed machine successor.
+
+**Proof.** The `pc` edge, the \(k\) `head_i` edges and the symbol edges under them determine the state and the read tuple, so determinism of \(\delta\) leaves at most one row. A match requires such a row. For each tape \(i\), the row fixes the direction, and the chain at head \(i\) has exactly one neighbor on that side, either a cell or a boundary; hence exactly one fragment matches, as in Theorem 1. Pattern variables may bind the same symbol, state or direction node on different tapes, but the head cells are distinct because the chains are disjoint. Each fragment changes only edges of chain \(i\), the symbol of its head cell and `head_i`. These effects therefore do not interfere, each preserves the invariants of its own tape, and fresh cells are distinct. Decoding the result gives the machine successor. \(\square\)
+
+## 7. A fixed rule set for any number of tapes
+
+`sequential.py` gives ten rules that do not depend on \(k\). The price is that one machine step takes several rewrites.
+
+**Encoding.** Tape nodes \(t_0,\ldots,t_{k-1}\) are linked by `next_tape` to an end marker; the controller has a `first` edge to \(t_0\), and each \(t_i\) has its own `head` edge into its chain. The table is a trie over read tuples. Each state with at least one row has one `root` edge to a trie node. A branch node has one `at` edge to its parent, one `on` edge to a symbol and one `child` edge; there is at most one branch per parent and symbol. A leaf at depth \(k\) has one `next_state` edge and one `action` edge to a chain of \(k\) action nodes linked by `then`, each with one `write` and one `moves` edge.
+
+**Phases.** Between machine steps the controller has an `idle` edge and no `at`, `reading`, `writing`, `doing` or `moved` edge. A machine step is:
+
+1. `begin`: enter the root of the current state's trie and point `reading` at \(t_0\);
+2. `read-next` (\(k-1\) times) and `read-last` (once): descend the trie by the symbol under each head; `read-last` also sets `pc` to the next state and selects the first action;
+3. for each tape, one of five `move-*` rules followed by `advance-next` or, on the last tape, `advance-last`, which restores `idle`.
+
+### Theorem 3 — simulation with delay 3k+1
+
+Let \(E\) be a valid idle encoding of configuration \(C\).
+
+1. If \(\delta\) is defined at \(C\) with successor \(C'\), there is exactly one rewrite path of length \(3k+1\) from \(E\), up to fresh-node renaming. It ends in a valid idle encoding of \(C'\), and no intermediate graph is idle.
+2. If \(\delta\) is undefined at \(C\), every rewrite path from \(E\) is finite and never changes `pc`, a symbol, a head or a chain.
+
+**Proof.** The controller's phase edges select which rule family can match. Uniqueness of the root, of the branch for a given parent and symbol, and of `next_tape` gives exactly one applicable read rule at each depth \(j\), and the current trie node records the first \(j\) symbols read. If the row exists, \(k\) reads reach its leaf. In the write phase, the current action fixes one direction, so the argument of Theorem 1 selects exactly one move rule on the current tape; `next_tape` then selects exactly one advance rule. Tapes already processed are not read again, so sequential updates give the same result as a simultaneous update. The count is \(1+k+2k=3k+1\). If the row does not exist, either the state has no root, so `begin` is disabled, or some branch is missing and the path stops in the read phase. Only the controller's phase edges have changed by then. \(\square\)
+
+Unlike Theorem 1, a computation that stops because a row is missing may end in an intermediate phase (a halting state has no root and stays idle). A decoder must therefore read `pc`, tapes and heads, not require an `idle` edge. By induction, Theorem 3 gives all finite runs with \((3k+1)n\) rewrites for \(n\) machine steps.
+
+Theorems 2 and 3 are hand proofs. The implementations are checked on randomized runs against an independent reference (`ktape.py`: \(k\le3\); `sequential.py`: \(k\in\{1,2,3,4,6\}\)). This is testing, not machine verification.
+
+## 8. Constructor compression: a negative result
+
+`constructor.py` and `ktape.py` generate the atomic rule sets from a short seed (three move offsets) and \(k\). Serialized rule descriptions use the JSON codec of the constructor interface above; constructor size is that of the Python source of its generating functions. Sizes in bytes:
+
+| Object | lzma | zlib |
+|---|---|---|
+| constructor source (`ktape.py` functions) | 1228 | 1153 |
+| sequential rule set, any \(k\) | 944 | 888 |
+| atomic rule set, \(k=1\) | 624 | 560 |
+| atomic rule set, \(k=2\) | 1188 | 1250 |
+| atomic rule set, \(k=3\) | 3140 | 4762 |
+| atomic rule set, \(k=4\) | 12264 | 24241 |
+
+For \(k\ge3\) the constructor plus seed is shorter than the atomic rule set it generates. This advantage comes from requiring one rule per machine step: the sequential interpreter is shorter than the constructor itself and serves every \(k\).
+
+The four conditions of Section 4 also do not count the constructor, so a constructor that contains nearly all the information can satisfy them. For a target family we add:
+
+5. the constructor description plus all target-specific seeds is shorter, by a margin and under a compressor fixed in advance, than the shortest known description of rule sets that serve the same family, including interpreters that use more rewrites per machine step.
+
+The present constructor fails condition 5. These figures depend on the encoding (JSON rules against Python source) and on the compressor, omit some module-level constants of the constructor, and count only rules, not the data graph. They are a baseline, not a measure of algorithmic information, and they do not show that no better constructor exists.
