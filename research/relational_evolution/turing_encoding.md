@@ -119,6 +119,17 @@ Theorem 1 applies to the unchanged data graph D once the state reaches B_R. The 
 
 The implementation returns a BootstrapCertificate recording the rule names at each stage, the chosen meta-step names, whether data stayed fixed, and whether the final rule set equals R. It checks each selected edge for a one-rule addition, unchanged nodes/relations/meta-rules, and the declared payload. The certificate validates the displayed execution path; the subset argument above proves reachability for every installation order.
 
+### A stronger bootstrap claim and its measurement
+
+The current theorem proves reachability, not how much information the seed contributes. A finite path can always be hard-coded into a seed, so reachability alone is too weak to establish emergence. For the next comparison, fix a concrete serialization of rule sets and measure description length in that serialization. Call a construction a **compressed bootstrap relative to that encoding** only if:
+
+1. the target interpreter rules are not carried as add-rule payloads in the seed;
+2. the same fixed constructor/meta-rule library is used across the target family and is not modified per target;
+3. the seed plus that library generates the target rule set through enabled internal rewrites; and
+4. the serialized target-specific seed description is shorter than the target rule-set description, with the encoding and counted fields reported.
+
+This is an encoding-relative research criterion, not an invariant notion of information or a proof of spontaneous origin. A stronger algorithmic-information claim would require a fixed reference universal description language and conditional complexity; that quantity is not computable in general. The present bootstrap fails condition 1 by design, so it should be used as a reachability baseline. The next meaningful experiment is to implement one fixed relational constructor and search for compact seeds that cause it to build the interpreter, then prove the constructor's output and bound the seed description.
+
 No temporal variable is used. A machine step and a relational rewrite are paired by a binary relation; a run is a finite path in that relation.
 
 ## 5. Upper bound for effective rewrite systems
