@@ -53,6 +53,8 @@ This separates three notions:
 - **Exploration order:** the simulator's procedure for visiting configurations.
 - **Physical temporal order:** a possible emergent interpretation, outside the initial model.
 
+The more precise target—an autonomous system with Turing-equivalent input/output power and no time coordinate in its formal signature—is defined in [Atemporal Turing-Equivalent Apex](atemporal_turing_apex.md). That note distinguishes rewrites within a system from autonomous evolution between system descriptions, and states the proof obligations for the proposed apex.
+
 ## 5. Experimental environment
 
 An environment is a parameterized constraint system:
