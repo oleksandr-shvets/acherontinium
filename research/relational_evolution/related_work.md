@@ -32,7 +32,8 @@ as a methodological note.
 share a skeleton (the table-lookup pattern and five rule roles), so even the
 first level is far from blind search. A rule set counts as working by
 behaviour, not by equality of text. `bits` is -log2 of the probability that a
-uniform seed works.
+uniform seed works. Some genotypes are rejected by the engine's validator and
+count as failures.
 
 | Level: what the decoder fixes | bits | about 1 seed in |
 |---|---|---|
@@ -62,3 +63,43 @@ instead of about 1.7e13 at L0, and 204 instead of 6.3e7 at L1.
 
 None of these results is evidence of emergence. The numbers depend on how the
 genotype space is parameterized and hold only for these spaces.
+
+## 3. Can selection on whole-machine tests find the rules?
+
+`curriculum.py` removes role labels and per-rule tests. The search holds at most
+8 of the 153 valid splice-level rules, changes one rule at a time and keeps the
+change if the number of passed whole runs does not drop. 20 independent runs per
+condition, 100 tests, at most 40 000 evaluations. In the `m` suites each test
+needs exactly m distinct correct rules.
+
+| Suite | solved | P(random 8-rule set passes a test) |
+|---|---|---|
+| plain random runs, no knowledge of roles | 17/20 | not measured |
+| m = 1 | 19/20 | 0.56 |
+| m = 2 | 13/20 | 0.051 |
+| m = 3 | 13/20 | 0.0024 |
+| m = 4 | 16/20 | 0.0001 |
+| m = 5 | 1/20 | below the resolution of 20 000 samples |
+| mixed m = 1..5 | 16/20 | not measured |
+| m = 3, credit per correct step | 11/20 | not measured |
+
+A control without selection (40 000 independent random 8-rule sets per run)
+solved 0/20 for m = 1 and m = 3.
+
+**Reading.**
+
+- Whole-run selection finds the five rules without roles or per-rule tests.
+- The expectation that success falls smoothly with m was wrong. With 20 runs the
+  differences among m = 1..4 should not be read as an order. Only m = 5 clearly
+  fails. A likely explanation, not tested directly: what matters is whether the
+  budget contains a first chance pass, after which selection can build on it.
+- The decomposition is not discovered from nothing: one rule is one unit of
+  mutation, the match pattern and the splice primitive are given, and the tests
+  come from a reference machine.
+- The `m` suites are balanced using knowledge of the correct rules. Only the
+  plain-random-runs condition is free of this.
+- Related: Lenski, Ofria, Pennock and Adami, *The evolutionary origin of complex
+  features*, 2003, https://doi.org/10.1038/nature01568, found that complex
+  functions evolved by building on simpler rewarded ones. This experiment does
+  not contradict that and adds no general principle.
+
