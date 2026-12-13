@@ -1,6 +1,6 @@
 # Atemporal Turing-Equivalent Apex
 
-**Status:** Formal target proposal (v0.2)
+**Status:** Formal target with a programmed-seed reachability construction (v0.3)
 **Scope:** Relational computation and evolution of system descriptions
 **Epistemic status:** A construction program, not a result that UARS exists or that computation is physically realized.
 
@@ -90,7 +90,7 @@ Within the universe of systems with finite effective descriptions and no oracle,
 =\{\mathfrak S:\mathfrak S\equiv_T\}.
 \]
 
-This “apex” is an equivalence class of systems, not a unique final machine, a maximum in every structural measure, or an attractor that evolution must reach. Hypercomputational or oracle systems are outside this universe by definition. Whether the autonomous evolution relation can generate a member of the apex from a specified weaker seed is a separate reachability theorem and remains open.
+This “apex” is an equivalence class of systems, not a unique final machine, a maximum in every structural measure, or an attractor that evolution must reach. Hypercomputational or oracle systems are outside this universe by definition. A concrete programmed-seed construction now proves reachability of a fixed universal relational interpreter from a data-only seed with no object-level rules: [encoding, simulation, and bootstrap proof](turing_encoding.md). The seed's meta-rules already contain all five target rule bodies, so generic emergence from less informative principles remains open.
 
 The model therefore has two distinct structures:
 
@@ -109,7 +109,7 @@ The following claims are independent and should be demonstrated separately:
 4. **Turing lower bound:** an explicit relational encoding simulates a universal Turing machine.
 5. **Turing upper bound:** every finite derivation can be effectively enumerated, ruling out power above partial recursive computation.
 6. **Atemporal signature:** the formal definitions contain no $t$, duration, or physical-clock variable; any implementation counter is clearly marked as exploration bookkeeping.
-7. **Seed reachability:** if the claim is that evolution reaches the Turing-equivalent class, provide a proof from the chosen seed. Turing completeness of a rule language alone does not prove that autonomous evolution discovers or constructs a universal program.
+7. **Seed reachability:** the cited bootstrap theorem proves this for one explicit seed and a preloaded meta-program. Turing completeness of a rule language alone does not show that a weaker or less informed seed discovers a universal program; that broader emergence claim remains open.
 
 ## 8. Consequence for the finite reference simulator
 
@@ -119,12 +119,10 @@ The simulator may use a queue, loop counter, or search depth to explore a finite
 
 ## 9. Immediate construction program
 
-1. Freeze the relational encoding of a tape, head, control state, input, output, and halt condition.
-2. Give the local rewrite rules for each Turing transition and for tape extension.
-3. Prove preservation of encoded configurations, outputs, and halting.
-4. Specify the upper-bound assumptions that make all rewrites effectively enumerable.
-5. Add a meta-rule layer and show a concrete rule-set modification with an observable effect.
-6. Separately choose a seed and prove—or fail to prove—that its meta-rewrite closure contains a Turing-equivalent system.
+1. The fixed-interpreter encoding and exact one-step/all-finite-run simulation proof are given in [turing_encoding.md](turing_encoding.md); the machine-specific compiler encoding is documented separately there.
+2. The upper-bound assumptions and effective derivation-enumeration argument are stated in [turing_encoding.md](turing_encoding.md).
+3. A programmed meta-rule bootstrap from a data-only seed installs the five interpreter rules and then executes the encoded table; the installation proof and its limitations are stated in [turing_encoding.md](turing_encoding.md).
+4. The remaining reachability question is whether a less-informed seed can derive the meta-program or the universal interpreter without carrying their rule bodies in advance.
 
 The first theorem should be the equivalence of one encoded Turing configuration step and one relational rewrite (or a bounded finite rewrite derivation). Claims about physical time, spacetime, or UARS realization are outside this theorem.
 

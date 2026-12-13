@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from .model import Environment, MetaRule, Node, SystemState, _matches, successors
 from .turing import TMTransition, TuringMachine
@@ -13,8 +13,22 @@ from .universal_interpreter import (
 )
 
 
-def install_interpreter(state: SystemState, env: Environment, max_nodes: int = 4096):
-    """Start with no object rules; meta-rules install the fixed interpreter."""
+@dataclass(frozen=True)
+class BootstrapCertificate:
+    rule_stages: tuple[tuple[str, ...], ...]
+    meta_steps: tuple[str, ...]
+    data_preserved: bool
+    target_installed: bool
+
+
+def install_interpreter(
+    state: SystemState, env: Environment, max_nodes: int = 4096
+) -> tuple[SystemState, Environment, BootstrapCertificate]:
+    """Install the fixed interpreter from a data-only state and certify the path."""
+    if state.rules or state.meta_rules:
+        raise ValueError("Bootstrap input must contain data only, with no active rules")
+    if any(node.id == "bootstrap" for node in state.nodes):
+        raise ValueError("Bootstrap input already uses the reserved node id 'bootstrap'")
     rules = interpreter_rules()
     boot = Node("bootstrap", "boot")
     meta_rules = tuple(
@@ -38,6 +52,8 @@ def install_interpreter(state: SystemState, env: Environment, max_nodes: int = 4
 
     current = seed
     installed: list[str] = []
+    rule_stages = [tuple()]
+    data_preserved = True
     while True:
         meta_successors = [
             (child, name)
@@ -47,11 +63,37 @@ def install_interpreter(state: SystemState, env: Environment, max_nodes: int = 4
         if not meta_successors:
             break
         child, name = sorted(meta_successors, key=lambda item: item[1])[0]
+        before_names = {rule.name for rule in current.rules}
+        after_names = {rule.name for rule in child.rules}
+        added = after_names - before_names
+        removed = before_names - after_names
+        if len(added) != 1 or removed:
+            raise RuntimeError("Each bootstrap meta-step must add exactly one rule")
+        if child.nodes != current.nodes or child.relations != current.relations:
+            data_preserved = False
+            raise RuntimeError("Bootstrap meta-step unexpectedly changed program data or tape")
+        if child.meta_rules != current.meta_rules:
+            raise RuntimeError("Bootstrap meta-step unexpectedly changed the meta-program")
+        expected = next(
+            meta.rule for meta in current.meta_rules
+            if meta.name == name and meta.rule is not None
+        )
+        if expected.name not in added or child.rules != tuple(sorted((*current.rules, expected))):
+            raise RuntimeError("Bootstrap step installed a rule other than its declared payload")
         current = child
         installed.append(name)
+        rule_stages.append(tuple(sorted(after_names)))
     if len(current.rules) != len(rules):
         raise RuntimeError("Bootstrap stopped before installing every interpreter rule")
-    return current, env, tuple(installed)
+    if len(installed) != len(rules) or len(rule_stages) != len(rules) + 1:
+        raise RuntimeError("Bootstrap trace does not contain exactly one step per target rule")
+    target_installed = set(current.rules) == set(rules)
+    if not target_installed:
+        raise RuntimeError("Installed rule set differs from the fixed interpreter")
+    certificate = BootstrapCertificate(
+        tuple(rule_stages), tuple(installed), data_preserved, target_installed
+    )
+    return current, env, certificate
 
 
 def run_interpreter(state: SystemState, env, max_steps: int = 10_000):
@@ -88,16 +130,19 @@ def demo():
     )
     encoded_program, env = encode_program_and_input(machine, "")
     initial = SystemState.create(encoded_program.nodes, encoded_program.relations)
-    booted, env, installed = install_interpreter(initial, env)
+    booted, env, certificate = install_interpreter(initial, env)
     final, trace, halted = run_interpreter(booted, env)
-    return initial, booted, final, installed, trace, halted
+    return initial, booted, final, certificate, trace, halted
 
 
 if __name__ == "__main__":
-    initial, booted, final, installed, trace, halted = demo()
+    initial, booted, final, certificate, trace, halted = demo()
     print(f"Object rules before bootstrap: {len(initial.rules)}")
-    print(f"Meta-rules installed: {len(installed)}")
+    print(f"Meta-rules installed: {len(certificate.meta_steps)}")
     print(f"Interpreter rules after bootstrap: {len(booted.rules)}")
+    print(f"Rule counts by stage: {[len(stage) for stage in certificate.rule_stages]}")
+    print(f"Program/tape preserved during bootstrap: {certificate.data_preserved}")
+    print(f"Target rule set installed exactly: {certificate.target_installed}")
     print(f"TM steps executed: {len(trace)}")
     print(f"Before: {decode_tape(initial)}")
     print(f"After:  {decode_tape(final)}")

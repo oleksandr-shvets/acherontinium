@@ -1,9 +1,11 @@
 # Relational Encoding of a Turing Tape
 
-**Status:** One-step simulation construction (v0.1)
+**Status:** Exact simulation and bootstrap reachability theorems (v0.3)
 **Scope:** Deterministic, single-tape Turing machines with left/right/stay moves
 
-## 1. Relational configuration
+## 1. Machine-specific encoding
+
+This section describes the compact representation used by the compiler in turing.py. It is distinct from the data representation used by the fixed five-rule interpreter in Section 3.
 
 Let a machine have finite state set $Q$, tape alphabet $\Gamma$, blank symbol $\square$, transition function $\delta$, initial state $q_0$, and halting states $F$.
 
@@ -50,29 +52,40 @@ At the right boundary, the rule matches `next($self, right_boundary)` and atomic
 
 The left-boundary rule is symmetric. The implementation in `turing.py` generates these rules from a finite transition table.
 
-## 3. Simulation relation and proof sketch
+## 3. Fixed-interpreter encoding and simulation theorem
 
-Write $E(C)$ for the relational encoding of a machine configuration $C$. Call a relational state **valid** when it has exactly two boundary nodes, one finite `next`-chain between them, cell labels from the machine alphabet, and exactly one head label.
+Let \(M=(Q,\Gamma,\square,q_0,F,\delta)\) be a deterministic single-tape machine, where \(\delta:(Q\setminus F)\times\Gamma\rightharpoonup Q\times\Gamma\times\{L,R,S\}\) is a partial function. A machine configuration is \(C=(q,\tau,h)\), with \(q\in Q\), \(h\in\mathbb{Z}\), and \(\tau:\mathbb{Z}\to\Gamma\) equal to \(\square\) except at finitely many positions. Its defined successor for \(\delta(q,\tau(h))=(q',b,d)\) is \(C'=(q',\tau',h')\), where \(\tau'(h)=b\), \(\tau'(i)=\tau(i)\) for \(i\ne h\), and \(h'=h+1\), \(h-1\), or \(h\) for \(d=R,L,S\), respectively.
 
-For every valid $C$ and its one-step successor $C'$, the generated rules satisfy:
+The fixed interpreter represents \(C\) together with a finite interval \(I=[\ell,r]\subseteq\mathbb{Z}\) containing \(h\) and every nonblank position of \(\tau\). The data graph has:
 
-\[
-C\to_M C'\quad\Longleftrightarrow\quad E(C)\to_R E(C')
-\]
+- exactly one node for each machine state, tape symbol, and move direction;
+- exactly one transition-row node for each defined value of \(\delta\), with exactly one from, reads, to, writes, and moves edge to the corresponding value nodes;
+- one controller with exactly one pc edge to \(q\), one head edge to cell \(h\), and one blank edge to \(\square\);
+- one cell node for each position in \(I\), each with exactly one symbol edge to its tape symbol;
+- exactly two boundary nodes and a single next chain from the left boundary, through the cells in interval order, to the right boundary, with no other next edges.
 
-up to renaming the relational node identifiers.
+The graph contains no additional data nodes or relations beyond those specified, except for the reserved boot marker in the bootstrap construction. Every cell outside \(I\) is interpreted as blank. Its active object-level rule set is exactly the five fixed interpreter rules returned by interpreter_rules(); in the bootstrapped state, the five add-rule meta-rules are also present but all are disabled once those payloads are installed. Call such a complete system state a **valid encoding** \(E_M(C,I)\). Node identifiers are immaterial; isomorphisms preserve node types, relation labels, and the relational roles of program data. This interval parameter matters: the same infinite tape configuration may have more than one valid finite interval representation.
 
-### Completeness
+### Theorem 1 — exact one-step correspondence
 
-The unique head label identifies $q$ and $a$. If $\delta(q,a)$ moves toward an existing cell, exactly the rule for that direction and that cell's symbol pattern matches. Its state effects write $b$, place the new head and state $q'$ on the adjacent cell, and preserve the chain. If the adjacent node is a boundary, the boundary rule inserts a blank cell and produces the same tape that the Turing step would see beyond the finite represented interval.
+For every valid encoding \(E_M(C,I)\):
 
-### Soundness
+1. If \(\delta(q,\tau(h))\) is undefined, the fixed relational interpreter has no successor.
+2. If \(\delta(q,\tau(h))=(q',b,d)\) is defined, the interpreter has exactly one successor up to node renaming. It is a valid encoding \(E_M(C',I')\) of the prescribed machine successor, where \(I'=I\) unless the head crosses a boundary of \(I\), in which case \(I'\) extends \(I\) by one blank position in that direction.
 
-Every generated rule has a left-hand pattern requiring a head label `head:q:a`, so only the unique head can initiate a machine step. Its rule is generated from $\delta(q,a)$. The neighbor pattern distinguishes each possible tape symbol from the endpoint case. The right-hand effects alter only the matched cell, adjacent cell, and (at a boundary) one fresh blank cell. Thus the result is exactly the encoding of the machine's prescribed successor; no other tape cell or transition is changed.
+Thus every interpreter rewrite from a valid encoding decodes to one machine step, and every defined machine step is realized by one interpreter rewrite. This theorem concerns the fixed five-rule table interpreter, not only the machine-specific compiler.
 
-### Halting and outputs
+**Proof.** Let \(x\) be the unique cell selected by the controller's head edge, \(q\) the node selected by pc, and \(a\) the unique symbol selected from \(x\). By validity, the transition table has exactly one row with from \(q\) and reads \(a\) if \(\delta(q,a)\) is defined, and no such row otherwise. A matching interpreter rule must contain this controller, cell, state, symbol, and row because its left-hand pattern requires all of those edges. Therefore no rule matches when the transition is undefined. When defined, the row fixes unique nodes for \(q'\), \(b\), and \(d\).
 
-No rules are generated for halting states, so an encoded halting configuration has no machine-step successor. Tape symbols are decoded by reading the chain and ignoring the boundary markers and the `head:q:` prefix. A concrete task must separately specify which finite tape region constitutes its output.
+If \(d=S\), only interpret-stay has a matching direction node. If \(d=R\), the chain has exactly one outgoing next edge from \(x\): it targets either the next cell or the right boundary. In the first case exactly interpret-right matches; in the second exactly interpret-right-extend matches. For \(d=L\), the unique incoming chain edge gives the symmetric two cases and selects exactly one of interpret-left and interpret-left-extend. The move-direction node is unique, so none of the other direction rules can also match.
+
+The selected rule changes the controller's pc edge to \(q'\), changes \(x\)'s symbol edge to \(b\), and moves the controller's head edge to the adjacent cell. For an interior move the target cell already represents the adjacent tape position. At a boundary the extension rule creates exactly one fresh cell, connects it between \(x\) and the boundary, gives it the blank symbol, and points the head to it. In each case the chain, symbol, and controller invariants are preserved; decoding the result gives exactly \((q',\tau',h')\) above. All right-hand-side effects are fixed by the unique match, and the only nondeterministic choice is the identifier of a fresh cell. Any two such identifiers are related by node renaming. This proves existence, uniqueness up to isomorphism, soundness, and completeness for one step.
+
+### Corollary 1 — all finite runs, halting, and outputs
+
+Fix any valid initial encoding \(E_M(C_0,I_0)\). For every finite run \(C_0\to_M C_1\to_M\cdots\to_M C_n\), there is exactly one interpreter path of length \(n\), modulo fresh-node renaming at each step, whose final graph decodes to \(C_n\). Conversely, every interpreter path from this encoding decodes step by step to a machine run. This follows by induction: Theorem 1 supplies the unique next rewrite and preserves validity at each induction step. A configuration with undefined \(\delta(q,\tau(h))\), including every halting state, has no interpreter successor. Tape output is read along the ordered cell chain; a task must specify its output window or end marker.
+
+The theorem assumes the unbounded finite-configuration semantics. The executable environment's node/relation budgets may reject a valid machine successor when a budget is exhausted; that is simulator truncation, not a counterexample to the theorem.
 
 ## 4. What the implementation establishes
 
@@ -86,15 +99,25 @@ It starts on a blank cell, writes `1`, moves right across the represented bounda
 
 The compiler is machine-specific: it places the finite transition table into the relational rule set. This demonstrates that the rule language can encode and simulate any finite Turing-machine transition table, given the construction above. `universal_interpreter.py` adds a second construction: five fixed relational rules read the transition table as graph data and execute it without compiling machine-specific rules. Section 5 gives the matching computability upper bound under explicit assumptions.
 
-The fixed interpreter is supplied with an encoded finite transition table and input. Its five rewrite rules are fixed independently of that table. Its reference runner still has configurable finite node and step budgets; the mathematical construction allows arbitrarily large finite configurations for each finite computation. The interpreter does not rewrite its own five-rule program, so it does not establish strong autonomy or autonomous reachability of the apex.
+The fixed interpreter is supplied with an encoded finite transition table and input. Its five rewrite rules are fixed independently of that table. Its reference runner still has configurable finite node and step budgets; the mathematical construction allows arbitrarily large finite configurations for each finite computation. The interpreter does not rewrite its own five-rule program, so it does not establish strong autonomy by itself.
 
-`autonomous_bootstrap.py` adds a constructive reachability example. Its seed has the encoded machine table and input, a `boot` marker, no object-level rules, and five meta-rules. Each meta-rule adds one of the five fixed interpreter rules. After five meta-rewrites, the resulting system executes the table. The target rules are explicitly stored in the seed's meta-program; the example proves reachability for this chosen seed, not spontaneous discovery or a generic route from every weaker system.
+`autonomous_bootstrap.py` adds a constructive reachability example, formalized below. Its seed has the encoded machine table and input, a `boot` marker, no object-level rules, and five meta-rules. Each meta-rule adds one of the five fixed interpreter rules. The target rules are explicitly stored in the seed's meta-program; this is a programmed bootstrap, not spontaneous discovery.
 
 ### Fixed-interpreter correspondence
 
 Each transition-table row is a node (r) linked to its input state (q), read symbol (a), output state (q'), write symbol (b), and direction. The controller points to its current state and tape head; the head cell points to its current symbol. The fixed rules bind this row by matching the controller's state and scanned symbol against the row's `from` and `reads` relations.
 
-For a deterministic encoded table, at most one row matches the current state/symbol pair. The direction relation selects one of the fixed right, left, or stay rules. That rule updates the controller's state pointer, the current cell's symbol pointer, and the head pointer. At a represented boundary, its companion rule creates a blank cell and reconnects the chain. Thus each interpreter transition corresponds to one transition of the table encoded in the input graph. The two-row demo exercises both right-boundary extension and a subsequent left move.
+For a deterministic encoded table, at most one row matches the current state/symbol pair. The direction relation selects one of the fixed right, left, or stay rules. That rule updates the controller's state pointer, the current cell's symbol pointer, and the head pointer. At a represented boundary, its companion rule creates a blank cell and reconnects the chain. Theorem 1 gives the full case analysis. The two-row demo exercises right-boundary extension followed by a left move.
+
+### Bootstrap reachability theorem
+
+Let $R=\{\rho_1,\ldots,\rho_5\}$ be the fixed interpreter rules and $\mathcal M=\{\mu_1,\ldots,\mu_5\}$ the corresponding meta-rules. The data graph $D$ contains the encoded machine table, input tape, controller, and one boot marker. For each subset $A\subseteq R$, define $B_A=(D,A,\mathcal M)$: the graph $D$ and meta-program $\mathcal M$ are unchanged, while $A$ is the active object-level rule set. The seed is $B_{\varnothing}$, so it contains no object-level rules.
+
+For any $A\subsetneq R$, choose $\rho_i\in R\setminus A$. Its meta-rule $\mu_i$ is enabled because boot remains present; the operational add_rule action is enabled because $\rho_i$ is absent. Applying $\mu_i$ changes only the object-level rule set, yielding exactly $B_{A\cup\{\rho_i\}}$. Thus every edge adds one distinct rule and preserves all program, input, and tape data and all meta-rules. By induction on $|R\setminus A|$, every $B_A$ reaches $B_R$ in exactly $|R\setminus A|$ meta-steps. In particular, $B_{\varnothing}\to^*B_R$ in five steps. Any permutation of the five additions is a valid path, and all such paths end in the same $B_R$ because set additions commute. At $B_R$ no add-rule meta-rule is enabled, since all payloads are already installed.
+
+Theorem 1 applies to the unchanged data graph D once the state reaches B_R. The installed rules then affect later reachability: the demo executes the two encoded transitions and reaches halt with tape ('1','0'). This is strong autonomy in the project's operational sense: enabled internal rewrites change the active program, and that program licenses later computation. The seed already contains every target rule body inside its meta-rules, so this establishes a programmed bootstrap from a specific seed, not spontaneous discovery, a seed-independent principle, or derivation of the meta-program from simpler laws. The lexicographic order in the reference runner is only an exploration schedule; it does not remove the other paths from the formal successor graph.
+
+The implementation returns a BootstrapCertificate recording the rule names at each stage, the chosen meta-step names, whether data stayed fixed, and whether the final rule set equals R. It checks each selected edge for a one-rule addition, unchanged nodes/relations/meta-rules, and the declared payload. The certificate validates the displayed execution path; the subset argument above proves reachability for every installation order.
 
 No temporal variable is used. A machine step and a relational rewrite are paired by a binary relation; a run is a finite path in that relation.
 

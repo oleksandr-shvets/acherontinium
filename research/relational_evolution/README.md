@@ -195,11 +195,11 @@ Rewrite rules can require a left-hand-side context pattern: node-state constrain
 
 RNF canonicalization alpha-renames local variables in rule patterns and effects. Rule and meta-rule names remain semantic identifiers, since meta-rules can refer to them by name.
 
-Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) gives the construction and a one-step soundness/completeness argument; `turing.py` generates a machine-specific rule set and demonstrates a right-boundary extension.
+Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) specifies both the machine-specific compiler and a fixed table interpreter, proves exact one-step simulation and its finite-run corollary, and states the bootstrap reachability conditions. `turing.py` generates machine-specific rules and demonstrates right-boundary extension.
 
 `universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
 
-`autonomous_bootstrap.py` starts with no object-level rules and uses five internal meta-rules to install that interpreter, then executes the stored table. The bootstrap rules explicitly contain the interpreter rules, so this demonstrates reachability by a declared meta-program, not spontaneous discovery.
+`autonomous_bootstrap.py` starts with a data-only state and uses five internal meta-rules to install that interpreter, then executes the stored table. Its `BootstrapCertificate` checks every edge in the displayed installation path and the exact final rule set. The bootstrap meta-program already contains the interpreter rules, so this demonstrates reachability by a declared program, not spontaneous discovery.
 
 Run the built-in demonstration from the repository root:
 
