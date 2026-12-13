@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from itertools import permutations
-from typing import Iterable, Literal
+from typing import Iterable, Literal, Union
 
 
-Action = Literal["set_state", "add_node", "add_relation", "remove_relation"]
+Action = Literal["set_state", "add_node", "add_relation", "remove_relation", "apply_effects"]
 
 
 @dataclass(frozen=True, order=True)
@@ -41,6 +41,29 @@ class RelationPattern:
 
 
 @dataclass(frozen=True, order=True)
+class StateEffect:
+    variable: str
+    state: str
+
+
+@dataclass(frozen=True, order=True)
+class CreateNodeEffect:
+    variable: str
+    state: str
+
+
+@dataclass(frozen=True, order=True)
+class RelationEffect:
+    action: Literal["add", "remove"]
+    source: str
+    kind: str
+    target: str
+
+
+RuleEffect = Union[StateEffect, CreateNodeEffect, RelationEffect]
+
+
+@dataclass(frozen=True, order=True)
 class RewriteRule:
     name: str
     source_state: str
@@ -51,6 +74,7 @@ class RewriteRule:
     context_relations: tuple[RelationPattern, ...] = ()
     relation_source_variable: str = "$self"
     relation_target_variable: str | None = None
+    effects: tuple[RuleEffect, ...] = ()
 
 
 @dataclass(frozen=True, order=True)
@@ -175,6 +199,37 @@ def validate(state: SystemState, env: Environment) -> bool:
                 return False
             if rule.relation_target_variable is not None and rule.relation_target_variable not in variables:
                 return False
+        if (rule.action == "apply_effects") != bool(rule.effects):
+            return False
+        created_variables = [effect.variable for effect in rule.effects if isinstance(effect, CreateNodeEffect)]
+        if len(created_variables) != len(set(created_variables)) or set(created_variables) & variables:
+            return False
+        effect_variables = variables | set(created_variables)
+        state_targets = [effect.variable for effect in rule.effects if isinstance(effect, StateEffect)]
+        if len(state_targets) != len(set(state_targets)):
+            return False
+        relation_edits = [
+            (effect.action, effect.source, effect.kind, effect.target)
+            for effect in rule.effects if isinstance(effect, RelationEffect)
+        ]
+        if len(relation_edits) != len(set(relation_edits)):
+            return False
+        if any(
+            ("add" if action == "remove" else "remove", source, kind, target) in relation_edits
+            for action, source, kind, target in relation_edits
+        ):
+            return False
+        for effect in rule.effects:
+            if isinstance(effect, (StateEffect, CreateNodeEffect)):
+                if effect.state not in env.allowed_states:
+                    return False
+                if isinstance(effect, StateEffect) and effect.variable not in effect_variables:
+                    return False
+            elif isinstance(effect, RelationEffect):
+                if effect.kind not in env.allowed_relation_kinds:
+                    return False
+                if effect.source not in effect_variables or effect.target not in effect_variables:
+                    return False
     for meta in state.meta_rules:
         if meta.trigger_state not in env.allowed_states:
             return False
@@ -236,6 +291,46 @@ def _matches(rule: RewriteRule, state: SystemState) -> list[dict[str, str]]:
                 matches.append(binding)
     unique = {tuple(sorted(binding.items())): binding for binding in matches}
     return [unique[key] for key in sorted(unique)]
+
+
+def _apply_effects(
+    rule: RewriteRule,
+    state: SystemState,
+    binding: dict[str, str],
+    env: Environment,
+) -> SystemState | None:
+    """Apply a rule's RHS as one atomic update over its matched variables."""
+    node_map = {node.id: node for node in state.nodes}
+    relations = set(state.relations)
+    extended = dict(binding)
+
+    for effect in rule.effects:
+        if isinstance(effect, CreateNodeEffect):
+            fresh_id = next(
+                f"n{index}"
+                for index in range(len(node_map) + 1)
+                if f"n{index}" not in node_map
+            )
+            node_map[fresh_id] = Node(fresh_id, effect.state)
+            extended[effect.variable] = fresh_id
+
+    for effect in rule.effects:
+        if isinstance(effect, StateEffect):
+            node_id = extended[effect.variable]
+            node_map[node_id] = replace(node_map[node_id], state=effect.state)
+        elif isinstance(effect, RelationEffect):
+            relation = Relation(extended[effect.source], effect.kind, extended[effect.target])
+            if effect.action == "add":
+                if relation in relations:
+                    return None
+                relations.add(relation)
+            else:
+                if relation not in relations:
+                    return None
+                relations.remove(relation)
+
+    candidate = SystemState.create(node_map.values(), relations, state.rules, state.meta_rules)
+    return candidate if validate(candidate, env) else None
 
 
 def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, str, bool, tuple[tuple[str, str], ...], str | None]]:
@@ -310,6 +405,11 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                     if validate(candidate, env):
                         key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
                         found[key] = (candidate, rule.name, False, matched, None)
+            elif rule.action == "apply_effects":
+                candidate = _apply_effects(rule, state, binding, env)
+                if candidate is not None:
+                    key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
+                    found[key] = (candidate, rule.name, False, matched, None)
 
     present = {node.state for node in state.nodes}
     rule_names = {rule.name for rule in state.rules}
@@ -346,6 +446,14 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
         raise ValueError(f"RNF-S exact canonicalization limited to {max_nodes} nodes")
     ordered_nodes = tuple(sorted(state.nodes))
     best: tuple | None = None
+
+    def effect_key(effect: RuleEffect) -> tuple:
+        if isinstance(effect, StateEffect):
+            return ("state", effect.variable, effect.state)
+        if isinstance(effect, CreateNodeEffect):
+            return ("create_node", effect.variable, effect.state)
+        return ("relation", effect.action, effect.source, effect.kind, effect.target)
+
     for ordering in permutations(ordered_nodes):
         labels = {node.id: index for index, node in enumerate(ordering)}
         node_part = tuple(node.state for node in ordering)
@@ -358,6 +466,7 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
                 tuple((p.variable, p.state) for p in r.context_nodes),
                 tuple((p.source, p.kind, p.target) for p in r.context_relations),
                 r.relation_source_variable, r.relation_target_variable,
+                tuple(effect_key(effect) for effect in r.effects),
             )
             for r in state.rules
         ))
@@ -370,6 +479,7 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
                     tuple((p.variable, p.state) for p in m.rule.context_nodes),
                     tuple((p.source, p.kind, p.target) for p in m.rule.context_relations),
                     m.rule.relation_source_variable, m.rule.relation_target_variable,
+                    tuple(effect_key(effect) for effect in m.rule.effects),
                 ),
             )
             for m in state.meta_rules

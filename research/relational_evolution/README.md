@@ -191,6 +191,8 @@ The first deliverable should be a small reproducible environment, not a claim of
 
 Rewrite rules can require a left-hand-side context pattern: node-state constraints plus typed relations between named variables (`$self` denotes the focal node). Relation edits on the right-hand side can target those matched variables, so they affect the exact bound pair rather than every node with a matching state label. Each recorded transition includes its pattern match, changed/added/removed nodes, added/removed relations, and any program change. The demo includes a state change enabled only by a matching `marks` relation.
 
+Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) gives the construction and a one-step soundness/completeness argument; `turing.py` generates a machine-specific rule set and demonstrates a right-boundary extension.
+
 Run the built-in demonstration from the repository root:
 
 ```sh
