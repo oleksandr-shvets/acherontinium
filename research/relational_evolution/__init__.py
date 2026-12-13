@@ -3,6 +3,7 @@
 from .model import (
     Environment,
     CreateNodeEffect,
+    ExplorationCongruenceResult,
     MetaRule,
     Node,
     NodePattern,
@@ -13,6 +14,7 @@ from .model import (
     StateEffect,
     SystemState,
     RnfCongruenceResult,
+    check_exploration_congruence,
     check_rnf_congruence,
     explore,
 )
@@ -20,6 +22,7 @@ from .model import (
 __all__ = [
     "Environment",
     "CreateNodeEffect",
+    "ExplorationCongruenceResult",
     "MetaRule",
     "Node",
     "NodePattern",
@@ -30,6 +33,7 @@ __all__ = [
     "StateEffect",
     "SystemState",
     "RnfCongruenceResult",
+    "check_exploration_congruence",
     "check_rnf_congruence",
     "explore",
 ]

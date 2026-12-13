@@ -6,7 +6,7 @@ only by their permutation; rule names remain semantic references for now.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from itertools import permutations
 from typing import Iterable, Literal, Union
 
@@ -142,6 +142,8 @@ class Exploration:
     transitions: list[Transition]
     expansions: int
     truncated: bool
+    representatives: dict[str, SystemState] = field(default_factory=dict)
+    environment: Environment | None = None
 
 
 @dataclass(frozen=True)
@@ -154,6 +156,17 @@ class RnfCongruenceResult:
     @property
     def holds(self) -> bool:
         return self.canonical_form_preserved and self.successor_classes_preserved
+
+
+@dataclass(frozen=True)
+class ExplorationCongruenceResult:
+    classes_checked: int
+    relabelings_checked: int
+    violations: tuple[tuple[str, tuple[str, ...]], ...]
+
+    @property
+    def holds(self) -> bool:
+        return not self.violations
 
 
 def validate(state: SystemState, env: Environment) -> bool:
@@ -548,6 +561,27 @@ def check_rnf_congruence(state: SystemState, env: Environment) -> RnfCongruenceR
     return RnfCongruenceResult(checked, canonical_ok, successors_ok, tuple(mismatches))
 
 
+def check_exploration_congruence(
+    exploration: Exploration, env: Environment | None = None
+) -> ExplorationCongruenceResult:
+    """Run the node-renaming congruence check on every explored RNF representative."""
+    env = env or exploration.environment
+    if env is None:
+        raise ValueError("An environment is required for RNF congruence checking")
+    violations: list[tuple[str, tuple[str, ...]]] = []
+    relabelings_checked = 0
+    for key, representative in exploration.representatives.items():
+        result = check_rnf_congruence(representative, env)
+        relabelings_checked += result.relabelings_checked
+        if not result.holds:
+            violations.append((key, result.mismatches))
+    return ExplorationCongruenceResult(
+        classes_checked=len(exploration.representatives),
+        relabelings_checked=relabelings_checked,
+        violations=tuple(violations),
+    )
+
+
 def explore(initial: SystemState, env: Environment) -> Exploration:
     """Exhaustively explore reachable RNF classes up to max_depth/expansions."""
     if not validate(initial, env):
@@ -555,6 +589,7 @@ def explore(initial: SystemState, env: Environment) -> Exploration:
     initial_key = canonicalize(initial, env.max_rnf_nodes)
     queue: list[tuple[SystemState, int]] = [(initial, 0)]
     seen_depth = {initial_key: 0}
+    representatives = {initial_key: initial}
     transitions: list[Transition] = []
     expansions = 0
     truncated = False
@@ -595,9 +630,10 @@ def explore(initial: SystemState, env: Environment) -> Exploration:
             ))
             if child_key not in seen_depth:
                 seen_depth[child_key] = depth + 1
+                representatives[child_key] = child
                 queue.append((child, depth + 1))
 
-    return Exploration(set(seen_depth), transitions, expansions, truncated)
+    return Exploration(set(seen_depth), transitions, expansions, truncated, representatives, env)
 
 
 def demo() -> Exploration:
@@ -655,3 +691,6 @@ if __name__ == "__main__":
     print(f"Transitions: {len(result.transitions)}")
     print(f"Expansions: {result.expansions}")
     print(f"Truncated: {result.truncated}")
+    congruence = check_exploration_congruence(result)
+    print(f"RNF relabeling checks: {congruence.relabelings_checked}")
+    print(f"RNF congruence holds: {congruence.holds}")
