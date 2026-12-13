@@ -6,7 +6,7 @@
 **Research Area:** Theoretical Physics, Computational Ontology, Foundations of Space-Time  
 **Version:** 0.3.0 — Conceptual Research Draft  
 **Date:** November 2026.    
-**Discuss at:** [t.me/DataBates](https://t.me/DataBates)
+**Discuss at:** [t.me/DataBates](https://t.me/DataBates) | [WhatsApp Community](https://chat.whatsapp.com/D1NAazpZMVcIlp1QQIN9C2)
 
 ## Abstract
 
