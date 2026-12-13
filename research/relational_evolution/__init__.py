@@ -12,6 +12,8 @@ from .model import (
     RewriteRule,
     StateEffect,
     SystemState,
+    RnfCongruenceResult,
+    check_rnf_congruence,
     explore,
 )
 
@@ -27,5 +29,7 @@ __all__ = [
     "RewriteRule",
     "StateEffect",
     "SystemState",
+    "RnfCongruenceResult",
+    "check_rnf_congruence",
     "explore",
 ]

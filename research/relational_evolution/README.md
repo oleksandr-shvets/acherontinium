@@ -191,6 +191,8 @@ The first deliverable should be a small reproducible environment, not a claim of
 
 Rewrite rules can require a left-hand-side context pattern: node-state constraints plus typed relations between named variables (`$self` denotes the focal node). Relation edits on the right-hand side can target those matched variables, so they affect the exact bound pair rather than every node with a matching state label. Each recorded transition includes its pattern match, changed/added/removed nodes, added/removed relations, and any program change. The demo includes a state change enabled only by a matching `marks` relation.
 
+`check_rnf_congruence` checks every node renaming of a small configuration and verifies that canonical RNF keys and successor classes are preserved. Its exhaustive permutation check is intended for small structures, like the current exact canonicalizer.
+
 Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) gives the construction and a one-step soundness/completeness argument; `turing.py` generates a machine-specific rule set and demonstrates a right-boundary extension.
 
 `universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.

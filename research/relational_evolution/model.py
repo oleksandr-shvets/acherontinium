@@ -144,6 +144,18 @@ class Exploration:
     truncated: bool
 
 
+@dataclass(frozen=True)
+class RnfCongruenceResult:
+    relabelings_checked: int
+    canonical_form_preserved: bool
+    successor_classes_preserved: bool
+    mismatches: tuple[str, ...]
+
+    @property
+    def holds(self) -> bool:
+        return self.canonical_form_preserved and self.successor_classes_preserved
+
+
 def validate(state: SystemState, env: Environment) -> bool:
     ids = [node.id for node in state.nodes]
     if len(ids) != len(set(ids)) or len(ids) > env.max_nodes:
@@ -491,6 +503,49 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
         if best is None or candidate < best:
             best = candidate
     return repr(best)
+
+
+def check_rnf_congruence(state: SystemState, env: Environment) -> RnfCongruenceResult:
+    """Check that every node renaming preserves the RNF key and quotient edges."""
+    if not validate(state, env):
+        raise ValueError("Cannot check RNF congruence for an invalid configuration")
+    ids = tuple(node.id for node in state.nodes)
+    reference_key = canonicalize(state, env.max_rnf_nodes)
+
+    def successor_classes(configuration: SystemState) -> frozenset[tuple[str, str, bool, str | None]]:
+        return frozenset(
+            (
+                canonicalize(child, env.max_rnf_nodes),
+                rule_name,
+                is_meta,
+                program_change,
+            )
+            for child, rule_name, is_meta, _, program_change in successors(configuration, env)
+        )
+
+    reference_edges = successor_classes(state)
+    canonical_ok = True
+    successors_ok = True
+    mismatches: list[str] = []
+    checked = 0
+    for permutation in permutations(ids):
+        rename = dict(zip(ids, permutation))
+        relabeled = SystemState.create(
+            (Node(rename[node.id], node.state) for node in state.nodes),
+            (Relation(rename[edge.source], edge.kind, rename[edge.target]) for edge in state.relations),
+            state.rules,
+            state.meta_rules,
+        )
+        checked += 1
+        relabeled_key = canonicalize(relabeled, env.max_rnf_nodes)
+        if relabeled_key != reference_key:
+            canonical_ok = False
+            mismatches.append(f"renaming {rename!r} changed the RNF key")
+        relabeled_edges = successor_classes(relabeled)
+        if relabeled_edges != reference_edges:
+            successors_ok = False
+            mismatches.append(f"renaming {rename!r} changed successor classes")
+    return RnfCongruenceResult(checked, canonical_ok, successors_ok, tuple(mismatches))
 
 
 def explore(initial: SystemState, env: Environment) -> Exploration:
