@@ -199,6 +199,20 @@ Atomic multi-effect right-hand sides can update several matched node states, cre
 
 `universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
 
+### The five fixed interpreter rules
+
+Each rule starts at the unique `controller`. Its shared pattern follows `pc` to the current machine state `q`, `head` to the current tape cell, and `blank` to the blank-symbol node. The cell's `symbol` edge gives the scanned symbol `a`. A transition-row node must match both `from(q)` and `reads(a)` and supplies `to(q_next)`, `writes(b)`, and a move direction. The rule atomically updates these pointers and relations:
+
+| Rule | Additional match condition | Atomic effect |
+| --- | --- | --- |
+| `interpret-right` | Direction is right; `next(cell, neighbor)` reaches another tape cell. | Set `pc` to `q_next`, replace the current cell's symbol with `b`, and move `head` to `neighbor`. |
+| `interpret-right-extend` | Direction is right; `next(cell, right-boundary)` reaches the right sentinel. | Set `pc` to `q_next`, write `b`, create a blank cell, insert it before the sentinel, and move `head` to it. |
+| `interpret-left` | Direction is left; `next(neighbor, cell)` comes from another tape cell. | Set `pc` to `q_next`, replace the current cell's symbol with `b`, and move `head` to `neighbor`. |
+| `interpret-left-extend` | Direction is left; `next(left-boundary, cell)` comes from the left sentinel. | Set `pc` to `q_next`, write `b`, create a blank cell, insert it after the sentinel, and move `head` to it. |
+| `interpret-stay` | Direction is stay. | Set `pc` to `q_next` and replace the current cell's symbol with `b`; leave `head` on the same cell. |
+
+The two extension rules splice the new cell between the current boundary-adjacent cell and its sentinel. On a valid deterministic table, one row and one direction match; the chain determines whether a move uses an interior or extension rule. The five bootstrap meta-rules that install these object-level rules are separate from this list.
+
 `autonomous_bootstrap.py` starts with a data-only state and uses five internal meta-rules to install that interpreter, then executes the stored table. Its `BootstrapCertificate` checks every edge in the displayed installation path and the exact final rule set. The bootstrap meta-program already contains the interpreter rules, so this demonstrates reachability by a declared program, not spontaneous discovery.
 
 Run the built-in demonstration from the repository root:
