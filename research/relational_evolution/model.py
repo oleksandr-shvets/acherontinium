@@ -487,43 +487,60 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
                 names.add(effect.variable)
             else:
                 names.update((effect.source, effect.target))
-        nonself = tuple(sorted(names - {"$self"}))
+        created = {
+            effect.variable for effect in rule.effects
+            if isinstance(effect, CreateNodeEffect)
+        }
+        variable_ids = {name: f"var:{index}" for index, name in enumerate(sorted(names))}
+        incidence_nodes = [
+            Node(
+                variable_ids[name],
+                "variable:self" if name == "$self"
+                else "variable:fresh" if name in created
+                else "variable",
+            )
+            for name in names
+        ]
+        incidence_relations: list[Relation] = []
+        constraint_index = 0
 
-        def encode_under(rename: dict[str, str]) -> tuple:
-            context_nodes = tuple(sorted(
-                ((rename[p.variable], p.state) for p in rule.context_nodes),
-                key=repr,
-            ))
-            context_relations = tuple(sorted(
-                (rename[p.source], p.kind, rename[p.target])
-                for p in rule.context_relations
-            ))
-            effects: list[tuple] = []
-            for effect in rule.effects:
-                if isinstance(effect, StateEffect):
-                    effects.append(("state", rename[effect.variable], effect.state))
-                elif isinstance(effect, CreateNodeEffect):
-                    effects.append(("create_node", rename[effect.variable], effect.state))
-                else:
-                    effects.append((
-                        "relation", effect.action,
-                        rename[effect.source], effect.kind,
-                        rename[effect.target],
-                    ))
-            return (
-                rule.name, rule.source_state, rule.action, rule.target_state, rule.relation_kind,
-                context_nodes, context_relations,
-                rename[rule.relation_source_variable],
-                None if rule.relation_target_variable is None else rename[rule.relation_target_variable],
-                tuple(effects),
+        def constraint(label: str, ports: tuple[tuple[str, str], ...]) -> None:
+            nonlocal constraint_index
+            node_id = f"constraint:{constraint_index}"
+            constraint_index += 1
+            incidence_nodes.append(Node(node_id, label))
+            incidence_relations.extend(
+                Relation(node_id, port, variable_ids[variable])
+                for port, variable in ports
             )
 
-        candidates = []
-        for order in permutations(nonself):
-            rename = {"$self": "$self"}
-            rename.update({old: f"$v{index}" for index, old in enumerate(order)})
-            candidates.append(encode_under(rename))
-        return min(candidates)
+        for pattern in rule.context_nodes:
+            constraint(f"lhs-node:{pattern.state!r}", (("variable", pattern.variable),))
+        for pattern in rule.context_relations:
+            constraint(
+                f"lhs-relation:{pattern.kind}",
+                (("source", pattern.source), ("target", pattern.target)),
+            )
+        constraint("rhs-action-source", (("variable", rule.relation_source_variable),))
+        if rule.relation_target_variable is not None:
+            constraint("rhs-action-target", (("variable", rule.relation_target_variable),))
+        for index, effect in enumerate(rule.effects):
+            if isinstance(effect, StateEffect):
+                constraint(f"rhs-state:{index}:{effect.state}", (("variable", effect.variable),))
+            elif isinstance(effect, CreateNodeEffect):
+                constraint(f"rhs-create:{index}:{effect.state}", (("creates", effect.variable),))
+            else:
+                constraint(
+                    f"rhs-relation:{index}:{effect.action}:{effect.kind}",
+                    (("source", effect.source), ("target", effect.target)),
+                )
+
+        variable_graph = SystemState.create(incidence_nodes, incidence_relations)
+        variable_form = canonicalize(variable_graph, max_nodes=max(8, len(incidence_nodes)))
+        return (
+            rule.name, rule.source_state, rule.action, rule.target_state, rule.relation_kind,
+            variable_form,
+        )
 
     def meta_rule_key(meta: MetaRule) -> tuple:
         return (
