@@ -84,7 +84,15 @@ python3 -m research.relational_evolution.turing
 
 It starts on a blank cell, writes `1`, moves right across the represented boundary, and enters a halting state. The bounded explorer finds two relational classes and one transition.
 
-The compiler is machine-specific: it places the finite transition table into the relational rule set. This demonstrates that the rule language can encode and simulate any finite Turing-machine transition table, given the construction above. Section 5 gives the matching computability upper bound under explicit assumptions. A fixed universal relational machine that interprets an encoded transition table remains a further step before claiming one fixed Turing-equivalent autonomous system.
+The compiler is machine-specific: it places the finite transition table into the relational rule set. This demonstrates that the rule language can encode and simulate any finite Turing-machine transition table, given the construction above. `universal_interpreter.py` adds a second construction: five fixed relational rules read the transition table as graph data and execute it without compiling machine-specific rules. Section 5 gives the matching computability upper bound under explicit assumptions.
+
+The fixed interpreter is supplied with an encoded finite transition table and input. Its five rewrite rules are fixed independently of that table. Its reference runner still has configurable finite node and step budgets; the mathematical construction allows arbitrarily large finite configurations for each finite computation. The interpreter does not rewrite its own five-rule program, so it does not establish strong autonomy or autonomous reachability of the apex.
+
+### Fixed-interpreter correspondence
+
+Each transition-table row is a node (r) linked to its input state (q), read symbol (a), output state (q'), write symbol (b), and direction. The controller points to its current state and tape head; the head cell points to its current symbol. The fixed rules bind this row by matching the controller's state and scanned symbol against the row's `from` and `reads` relations.
+
+For a deterministic encoded table, at most one row matches the current state/symbol pair. The direction relation selects one of the fixed right, left, or stay rules. That rule updates the controller's state pointer, the current cell's symbol pointer, and the head pointer. At a represented boundary, its companion rule creates a blank cell and reconnects the chain. Thus each interpreter transition corresponds to one transition of the table encoded in the input graph. The two-row demo exercises both right-boundary extension and a subsequent left move.
 
 No temporal variable is used. A machine step and a relational rewrite are paired by a binary relation; a run is a finite path in that relation.
 
@@ -101,9 +109,9 @@ For a given finite configuration, a finite left-hand pattern has only finitely m
 
 A Turing machine can enumerate all finite rewrite derivations from an encoded input configuration by breadth-first search. It checks each reached configuration for a valid output. Thus the input/output graph defined by finite reachability is recursively enumerable. Under the model's functional-output convention—at most one observable output per input—the partial input/output function is partial recursive: the search returns that unique output when one is reachable and does not return when no output is reachable.
 
-This proves an upper bound for the stated effective rule language, including finite rule-set changes, provided generated rule descriptions and their validation remain computable. Combined with the machine-specific compiler in `turing.py`, it shows that the language's computational power is exactly Turing-computable at the level of partial input/output functions.
+This proves an upper bound for the stated effective rule language, including finite rule-set changes, provided generated rule descriptions and their validation remain computable. Combined with the fixed table interpreter, it gives matching lower and upper bounds for Turing-computable partial input/output functions, under the unbounded finite-configuration semantics stated above.
 
-This is a claim about the **rule language as a family of systems**. It does not yet show that one fixed relational system interprets an encoded transition table, nor that autonomous meta-evolution reaches such a system from a specified seed.
+This establishes a fixed universal relational interpreter at the computational level. It does not show that the interpreter autonomously evolves its own rules or that meta-evolution reaches it from a weaker specified seed.
 
 ### Simulator bounds versus the mathematical model
 

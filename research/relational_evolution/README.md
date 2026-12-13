@@ -193,10 +193,14 @@ Rewrite rules can require a left-hand-side context pattern: node-state constrain
 
 Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) gives the construction and a one-step soundness/completeness argument; `turing.py` generates a machine-specific rule set and demonstrates a right-boundary extension.
 
+`universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
+
 Run the built-in demonstration from the repository root:
 
 ```sh
 python3 -m research.relational_evolution.model
+python3 -m research.relational_evolution.turing
+python3 -m research.relational_evolution.universal_interpreter
 ```
 
 RNF canonicalization enumerates node permutations and is therefore limited to small structures (eight nodes by default). Rule names are retained as semantic program references; alpha-renaming rule identifiers is not yet part of the equivalence relation. The current executable slice does not yet implement perturbation schedules, persistence across serialized runs, n-ary relations, or population-level reproduction.

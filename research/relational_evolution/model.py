@@ -30,7 +30,7 @@ class Relation:
 @dataclass(frozen=True, order=True)
 class NodePattern:
     variable: str
-    state: str
+    state: str | None
 
 
 @dataclass(frozen=True, order=True)
@@ -184,7 +184,10 @@ def validate(state: SystemState, env: Environment) -> bool:
             variables.add(pattern.target)
             if pattern.kind not in env.allowed_relation_kinds:
                 return False
-        if any(pattern.state not in env.allowed_states for pattern in rule.context_nodes):
+        if any(
+            pattern.state is not None and pattern.state not in env.allowed_states
+            for pattern in rule.context_nodes
+        ):
             return False
         if any(pattern.variable not in variables for pattern in rule.context_nodes):
             return False
@@ -272,11 +275,11 @@ def _matches(rule: RewriteRule, state: SystemState) -> list[dict[str, str]]:
                     matched_node = next(
                         node for node in state.nodes if node.id == binding[pattern.variable]
                     )
-                    if matched_node.state == pattern.state:
+                    if pattern.state is None or matched_node.state == pattern.state:
                         next_bindings.append(binding)
                 else:
                     for matched_node in state.nodes:
-                        if matched_node.state == pattern.state:
+                        if pattern.state is None or matched_node.state == pattern.state:
                             candidate = dict(binding)
                             candidate[pattern.variable] = matched_node.id
                             next_bindings.append(candidate)
@@ -285,7 +288,7 @@ def _matches(rule: RewriteRule, state: SystemState) -> list[dict[str, str]]:
             nodes = {node.id: node for node in state.nodes}
             if all(
                 pattern.variable in binding
-                and nodes[binding[pattern.variable]].state == pattern.state
+                and (pattern.state is None or nodes[binding[pattern.variable]].state == pattern.state)
                 for pattern in rule.context_nodes
             ):
                 matches.append(binding)
@@ -350,7 +353,7 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                 ]
                 candidate = SystemState.create(updated, relations, state.rules, state.meta_rules)
                 if validate(candidate, env):
-                    key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
+                    key = (repr(candidate), False, rule.name, matched)
                     found[key] = (candidate, rule.name, False, matched, None)
             elif rule.action == "add_node":
                 node_ids = {item.id for item in state.nodes}
@@ -362,7 +365,7 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                     state.meta_rules,
                 )
                 if validate(candidate, env):
-                    key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
+                    key = (repr(candidate), False, rule.name, matched)
                     found[key] = (candidate, rule.name, False, matched, None)
             elif rule.action == "add_relation":
                 if rule.relation_target_variable is not None:
@@ -381,7 +384,7 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                         nodes.values(), relations | {edge}, state.rules, state.meta_rules
                     )
                     if validate(candidate, env):
-                        key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
+                        key = (repr(candidate), False, rule.name, matched)
                         found[key] = (candidate, rule.name, False, matched, None)
             elif rule.action == "remove_relation":
                 if rule.relation_target_variable is not None:
@@ -403,12 +406,12 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                         nodes.values(), relations - removable, state.rules, state.meta_rules
                     )
                     if validate(candidate, env):
-                        key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
+                        key = (repr(candidate), False, rule.name, matched)
                         found[key] = (candidate, rule.name, False, matched, None)
             elif rule.action == "apply_effects":
                 candidate = _apply_effects(rule, state, binding, env)
                 if candidate is not None:
-                    key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
+                    key = (repr(candidate), False, rule.name, matched)
                     found[key] = (candidate, rule.name, False, matched, None)
 
     present = {node.state for node in state.nodes}
@@ -434,7 +437,7 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                 f"add rule {meta.rule.name}" if meta.action == "add_rule"
                 else f"remove rule {meta.rule_name}"
             )
-            key = (canonicalize(candidate, env.max_rnf_nodes), True, meta.name, ())
+            key = (repr(candidate), True, meta.name, ())
             found[key] = (candidate, meta.name, True, (), change)
 
     return [found[key] for key in sorted(found)]
