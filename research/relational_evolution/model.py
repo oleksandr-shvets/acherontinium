@@ -469,11 +469,10 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
 
 
 def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
-    """Canonicalize node labels and local rule variables (small systems only)."""
+    """Exact canonical form using color refinement and individualization."""
     if len(state.nodes) > max_nodes:
         raise ValueError(f"RNF-S exact canonicalization limited to {max_nodes} nodes")
     ordered_nodes = tuple(sorted(state.nodes))
-    best: tuple | None = None
 
     def rule_key(rule: RewriteRule) -> tuple:
         names = {"$self", rule.relation_source_variable}
@@ -532,18 +531,85 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
             None if meta.rule is None else rule_key(meta.rule),
         )
 
-    for ordering in permutations(ordered_nodes):
-        labels = {node.id: index for index, node in enumerate(ordering)}
-        node_part = tuple(node.state for node in ordering)
-        relation_part = tuple(sorted(
-            (labels[e.source], e.kind, labels[e.target]) for e in state.relations
-        ))
-        rule_part = tuple(sorted(rule_key(rule) for rule in state.rules))
-        meta_part = tuple(sorted(meta_rule_key(meta) for meta in state.meta_rules))
-        candidate = (node_part, relation_part, rule_part, meta_part)
-        if best is None or candidate < best:
-            best = candidate
-    return repr(best)
+    rule_part = tuple(sorted(rule_key(rule) for rule in state.rules))
+    meta_part = tuple(sorted(meta_rule_key(meta) for meta in state.meta_rules))
+
+    node_index = {node.id: index for index, node in enumerate(ordered_nodes)}
+    node_states = tuple(node.state for node in ordered_nodes)
+    relation_set = set(state.relations)
+    outgoing: list[list[tuple[str, int]]] = [[] for _ in ordered_nodes]
+    incoming: list[list[tuple[str, int]]] = [[] for _ in ordered_nodes]
+    for edge in state.relations:
+        source = node_index[edge.source]
+        target = node_index[edge.target]
+        outgoing[source].append((edge.kind, target))
+        incoming[target].append((edge.kind, source))
+
+    state_colors = {name: index for index, name in enumerate(sorted(set(node_states)))}
+    initial_colors = tuple(state_colors[name] for name in node_states)
+
+    def refine(colors: tuple[int, ...]) -> tuple[int, ...]:
+        while True:
+            signatures = tuple(
+                (
+                    colors[index],
+                    tuple(sorted((kind, colors[neighbor]) for kind, neighbor in outgoing[index])),
+                    tuple(sorted((kind, colors[neighbor]) for kind, neighbor in incoming[index])),
+                )
+                for index in range(len(ordered_nodes))
+            )
+            palette = {signature: color for color, signature in enumerate(sorted(set(signatures)))}
+            refined = tuple(palette[signature] for signature in signatures)
+            if refined == colors:
+                return colors
+            colors = refined
+
+    def is_transposition_automorphism(left: int, right: int) -> bool:
+        if node_states[left] != node_states[right]:
+            return False
+        left_id, right_id = ordered_nodes[left].id, ordered_nodes[right].id
+        swap = {left_id: right_id, right_id: left_id}
+        swapped = {
+            Relation(swap.get(edge.source, edge.source), edge.kind, swap.get(edge.target, edge.target))
+            for edge in relation_set
+        }
+        return swapped == relation_set
+
+    best_graph: tuple | None = None
+
+    def search(colors: tuple[int, ...]) -> None:
+        nonlocal best_graph
+        colors = refine(colors)
+        groups: dict[int, list[int]] = {}
+        for index, color in enumerate(colors):
+            groups.setdefault(color, []).append(index)
+        ambiguous = [(color, group) for color, group in groups.items() if len(group) > 1]
+        if not ambiguous:
+            ordering = sorted(range(len(colors)), key=lambda index: colors[index])
+            labels = {ordered_nodes[index].id: label for label, index in enumerate(ordering)}
+            candidate = (
+                tuple(node_states[index] for index in ordering),
+                tuple(sorted((labels[e.source], e.kind, labels[e.target]) for e in state.relations)),
+            )
+            if best_graph is None or candidate < best_graph:
+                best_graph = candidate
+            return
+
+        _, group = min(ambiguous, key=lambda item: (len(item[1]), item[0]))
+        representatives: list[int] = []
+        next_color = max(colors, default=-1) + 1
+        for index in group:
+            if any(is_transposition_automorphism(index, prior) for prior in representatives):
+                continue
+            representatives.append(index)
+            individualized = list(colors)
+            individualized[index] = next_color
+            search(tuple(individualized))
+
+    search(initial_colors)
+    if best_graph is None:
+        best_graph = ((), ())
+    return repr((best_graph[0], best_graph[1], rule_part, meta_part))
 
 
 def check_rnf_congruence(state: SystemState, env: Environment) -> RnfCongruenceResult:
