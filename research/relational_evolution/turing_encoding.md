@@ -88,6 +88,8 @@ The compiler is machine-specific: it places the finite transition table into the
 
 The fixed interpreter is supplied with an encoded finite transition table and input. Its five rewrite rules are fixed independently of that table. Its reference runner still has configurable finite node and step budgets; the mathematical construction allows arbitrarily large finite configurations for each finite computation. The interpreter does not rewrite its own five-rule program, so it does not establish strong autonomy or autonomous reachability of the apex.
 
+`autonomous_bootstrap.py` adds a constructive reachability example. Its seed has the encoded machine table and input, a `boot` marker, no object-level rules, and five meta-rules. Each meta-rule adds one of the five fixed interpreter rules. After five meta-rewrites, the resulting system executes the table. The target rules are explicitly stored in the seed's meta-program; the example proves reachability for this chosen seed, not spontaneous discovery or a generic route from every weaker system.
+
 ### Fixed-interpreter correspondence
 
 Each transition-table row is a node (r) linked to its input state (q), read symbol (a), output state (q'), write symbol (b), and direction. The controller points to its current state and tape head; the head cell points to its current symbol. The fixed rules bind this row by matching the controller's state and scanned symbol against the row's `from` and `reads` relations.
@@ -111,7 +113,7 @@ A Turing machine can enumerate all finite rewrite derivations from an encoded in
 
 This proves an upper bound for the stated effective rule language, including finite rule-set changes, provided generated rule descriptions and their validation remain computable. Combined with the fixed table interpreter, it gives matching lower and upper bounds for Turing-computable partial input/output functions, under the unbounded finite-configuration semantics stated above.
 
-This establishes a fixed universal relational interpreter at the computational level. It does not show that the interpreter autonomously evolves its own rules or that meta-evolution reaches it from a weaker specified seed.
+This establishes a fixed universal relational interpreter at the computational level. The separate bootstrap example shows one specified meta-evolution path to it. A seed-independent emergence principle or a derivation of the bootstrap meta-program remains open.
 
 ### Simulator bounds versus the mathematical model
 

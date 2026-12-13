@@ -195,12 +195,15 @@ Atomic multi-effect right-hand sides can update several matched node states, cre
 
 `universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
 
+`autonomous_bootstrap.py` starts with no object-level rules and uses five internal meta-rules to install that interpreter, then executes the stored table. The bootstrap rules explicitly contain the interpreter rules, so this demonstrates reachability by a declared meta-program, not spontaneous discovery.
+
 Run the built-in demonstration from the repository root:
 
 ```sh
 python3 -m research.relational_evolution.model
 python3 -m research.relational_evolution.turing
 python3 -m research.relational_evolution.universal_interpreter
+python3 -m research.relational_evolution.autonomous_bootstrap
 ```
 
 RNF canonicalization enumerates node permutations and is therefore limited to small structures (eight nodes by default). Rule names are retained as semantic program references; alpha-renaming rule identifiers is not yet part of the equivalence relation. The current executable slice does not yet implement perturbation schedules, persistence across serialized runs, n-ary relations, or population-level reproduction.
