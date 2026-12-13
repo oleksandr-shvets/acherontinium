@@ -189,7 +189,7 @@ The first deliverable should be a small reproducible environment, not a claim of
 
 `model.py` provides the first executable slice of this environment using only the Python standard library. It implements finite node states, directed typed relations, local state/relation rewrites, rule-adding/removing meta-rules, hard size/type constraints, exact node-relabeling canonicalization, and bounded exhaustive exploration.
 
-Rewrite rules can require a left-hand-side context pattern: node-state constraints plus typed relations between named variables (`$self` denotes the focal node). Each recorded transition includes its pattern match, changed/added/removed nodes, added/removed relations, and any program change. The demo includes a state change enabled only by a matching `marks` relation.
+Rewrite rules can require a left-hand-side context pattern: node-state constraints plus typed relations between named variables (`$self` denotes the focal node). Relation edits on the right-hand side can target those matched variables, so they affect the exact bound pair rather than every node with a matching state label. Each recorded transition includes its pattern match, changed/added/removed nodes, added/removed relations, and any program change. The demo includes a state change enabled only by a matching `marks` relation.
 
 Run the built-in demonstration from the repository root:
 

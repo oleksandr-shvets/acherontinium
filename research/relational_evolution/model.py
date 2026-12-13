@@ -49,6 +49,8 @@ class RewriteRule:
     relation_kind: str | None = None
     context_nodes: tuple[NodePattern, ...] = ()
     context_relations: tuple[RelationPattern, ...] = ()
+    relation_source_variable: str = "$self"
+    relation_target_variable: str | None = None
 
 
 @dataclass(frozen=True, order=True)
@@ -145,7 +147,11 @@ def validate(state: SystemState, env: Environment) -> bool:
             return False
         if rule.action in ("add_relation", "remove_relation") and rule.relation_kind not in env.allowed_relation_kinds:
             return False
-        if rule.action in ("add_relation", "remove_relation") and rule.target_state not in env.allowed_states:
+        if (
+            rule.action in ("add_relation", "remove_relation")
+            and rule.relation_target_variable is None
+            and rule.target_state not in env.allowed_states
+        ):
             return False
         variables = {"$self"}
         variables.update(pattern.variable for pattern in rule.context_nodes)
@@ -164,6 +170,11 @@ def validate(state: SystemState, env: Environment) -> bool:
             for endpoint in (pattern.source, pattern.target)
         ):
             return False
+        if rule.action in ("add_relation", "remove_relation"):
+            if rule.relation_source_variable not in variables:
+                return False
+            if rule.relation_target_variable is not None and rule.relation_target_variable not in variables:
+                return False
     for meta in state.meta_rules:
         if meta.trigger_state not in env.allowed_states:
             return False
@@ -199,6 +210,22 @@ def _matches(rule: RewriteRule, state: SystemState) -> list[dict[str, str]]:
             bindings = next_bindings
             if not bindings:
                 break
+        for pattern in rule.context_nodes:
+            next_bindings = []
+            for binding in bindings:
+                if pattern.variable in binding:
+                    matched_node = next(
+                        node for node in state.nodes if node.id == binding[pattern.variable]
+                    )
+                    if matched_node.state == pattern.state:
+                        next_bindings.append(binding)
+                else:
+                    for matched_node in state.nodes:
+                        if matched_node.state == pattern.state:
+                            candidate = dict(binding)
+                            candidate[pattern.variable] = matched_node.id
+                            next_bindings.append(candidate)
+            bindings = next_bindings
         for binding in bindings:
             nodes = {node.id: node for node in state.nodes}
             if all(
@@ -243,10 +270,16 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                     key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
                     found[key] = (candidate, rule.name, False, matched, None)
             elif rule.action == "add_relation":
-                for target in state.nodes:
-                    if target.state != rule.target_state:
-                        continue
-                    edge = Relation(node.id, rule.relation_kind or "", target.id)
+                if rule.relation_target_variable is not None:
+                    targets = [nodes[binding[rule.relation_target_variable]]]
+                else:
+                    targets = [target for target in state.nodes if target.state == rule.target_state]
+                for target in targets:
+                    edge = Relation(
+                        binding[rule.relation_source_variable],
+                        rule.relation_kind or "",
+                        target.id,
+                    )
                     if edge in relations:
                         continue
                     candidate = SystemState.create(
@@ -256,12 +289,20 @@ def successors(state: SystemState, env: Environment) -> list[tuple[SystemState, 
                         key = (canonicalize(candidate, env.max_rnf_nodes), False, rule.name, matched)
                         found[key] = (candidate, rule.name, False, matched, None)
             elif rule.action == "remove_relation":
-                removable = {
-                    edge for edge in relations
-                    if edge.source == node.id
-                    and edge.kind == rule.relation_kind
-                    and nodes[edge.target].state == rule.target_state
-                }
+                if rule.relation_target_variable is not None:
+                    exact = Relation(
+                        binding[rule.relation_source_variable],
+                        rule.relation_kind or "",
+                        binding[rule.relation_target_variable],
+                    )
+                    removable = {exact} if exact in relations else set()
+                else:
+                    removable = {
+                        edge for edge in relations
+                        if edge.source == binding[rule.relation_source_variable]
+                        and edge.kind == rule.relation_kind
+                        and nodes[edge.target].state == rule.target_state
+                    }
                 if removable:
                     candidate = SystemState.create(
                         nodes.values(), relations - removable, state.rules, state.meta_rules
@@ -316,6 +357,7 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
                 r.name, r.source_state, r.action, r.target_state, r.relation_kind,
                 tuple((p.variable, p.state) for p in r.context_nodes),
                 tuple((p.source, p.kind, p.target) for p in r.context_relations),
+                r.relation_source_variable, r.relation_target_variable,
             )
             for r in state.rules
         ))
@@ -327,6 +369,7 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
                     m.rule.target_state, m.rule.relation_kind,
                     tuple((p.variable, p.state) for p in m.rule.context_nodes),
                     tuple((p.source, p.kind, p.target) for p in m.rule.context_relations),
+                    m.rule.relation_source_variable, m.rule.relation_target_variable,
                 ),
             )
             for m in state.meta_rules
@@ -408,8 +451,17 @@ def demo() -> Exploration:
                 context_relations=(RelationPattern("$self", "marks", "anchor"),),
             ),
             RewriteRule("linked-to-left", "linked", "set_state", "left"),
-            RewriteRule("left-link-anchor", "left", "add_relation", "anchor", "marks"),
-            RewriteRule("left-unlink-anchor", "left", "remove_relation", "anchor", "marks"),
+            RewriteRule(
+                "left-link-anchor", "left", "add_relation", relation_kind="marks",
+                context_nodes=(NodePattern("anchor", "anchor"),),
+                relation_target_variable="anchor",
+            ),
+            RewriteRule(
+                "left-unlink-anchor", "left", "remove_relation", relation_kind="marks",
+                context_nodes=(NodePattern("anchor", "anchor"),),
+                context_relations=(RelationPattern("$self", "marks", "anchor"),),
+                relation_target_variable="anchor",
+            ),
         ],
         meta_rules=[
             MetaRule(
