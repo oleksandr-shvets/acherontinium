@@ -476,46 +476,55 @@ def canonicalize(state: SystemState, max_nodes: int = 8) -> str:
     best: tuple | None = None
 
     def rule_key(rule: RewriteRule) -> tuple:
-        variables = {"$self": "$self"}
-
-        def variable_key(name: str) -> str:
-            if name not in variables:
-                variables[name] = f"$v{len(variables) - 1}"
-            return variables[name]
-
-        context_relations = tuple(
-            (variable_key(pattern.source), pattern.kind, variable_key(pattern.target))
-            for pattern in rule.context_relations
-        )
-        context_nodes = tuple(
-            (variable_key(pattern.variable), pattern.state)
-            for pattern in rule.context_nodes
-        )
-        # Fresh RHS binders are alpha-renamed before encoding their uses.
+        names = {"$self", rule.relation_source_variable}
+        if rule.relation_target_variable is not None:
+            names.add(rule.relation_target_variable)
+        for pattern in rule.context_nodes:
+            names.add(pattern.variable)
+        for pattern in rule.context_relations:
+            names.update((pattern.source, pattern.target))
         for effect in rule.effects:
-            if isinstance(effect, CreateNodeEffect):
-                variable_key(effect.variable)
-
-        effects: list[tuple] = []
-        for effect in rule.effects:
-            if isinstance(effect, StateEffect):
-                effects.append(("state", variable_key(effect.variable), effect.state))
-            elif isinstance(effect, CreateNodeEffect):
-                effects.append(("create_node", variable_key(effect.variable), effect.state))
+            if isinstance(effect, (StateEffect, CreateNodeEffect)):
+                names.add(effect.variable)
             else:
-                effects.append((
-                    "relation", effect.action,
-                    variable_key(effect.source), effect.kind,
-                    variable_key(effect.target),
-                ))
+                names.update((effect.source, effect.target))
+        nonself = tuple(sorted(names - {"$self"}))
 
-        return (
-            rule.name, rule.source_state, rule.action, rule.target_state, rule.relation_kind,
-            context_nodes, context_relations,
-            variable_key(rule.relation_source_variable),
-            None if rule.relation_target_variable is None else variable_key(rule.relation_target_variable),
-            tuple(effects),
-        )
+        def encode_under(rename: dict[str, str]) -> tuple:
+            context_nodes = tuple(sorted(
+                ((rename[p.variable], p.state) for p in rule.context_nodes),
+                key=repr,
+            ))
+            context_relations = tuple(sorted(
+                (rename[p.source], p.kind, rename[p.target])
+                for p in rule.context_relations
+            ))
+            effects: list[tuple] = []
+            for effect in rule.effects:
+                if isinstance(effect, StateEffect):
+                    effects.append(("state", rename[effect.variable], effect.state))
+                elif isinstance(effect, CreateNodeEffect):
+                    effects.append(("create_node", rename[effect.variable], effect.state))
+                else:
+                    effects.append((
+                        "relation", effect.action,
+                        rename[effect.source], effect.kind,
+                        rename[effect.target],
+                    ))
+            return (
+                rule.name, rule.source_state, rule.action, rule.target_state, rule.relation_kind,
+                context_nodes, context_relations,
+                rename[rule.relation_source_variable],
+                None if rule.relation_target_variable is None else rename[rule.relation_target_variable],
+                tuple(effects),
+            )
+
+        candidates = []
+        for order in permutations(nonself):
+            rename = {"$self": "$self"}
+            rename.update({old: f"$v{index}" for index, old in enumerate(order)})
+            candidates.append(encode_under(rename))
+        return min(candidates)
 
     def meta_rule_key(meta: MetaRule) -> tuple:
         return (
