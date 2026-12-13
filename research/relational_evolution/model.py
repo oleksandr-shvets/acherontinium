@@ -279,23 +279,32 @@ def explore(initial: SystemState, env: Environment) -> Exploration:
 
 
 def demo() -> Exploration:
-    """A tiny system whose internal meta-rule enables a new local rewrite."""
+    """Branching, cyclic demo with rule self-modification and graph rewrites."""
     seed = SystemState.create(
-        nodes=[Node("alpha", "seed")],
-        rules=[],
+        nodes=[Node("alpha", "seed"), Node("beta", "anchor")],
+        rules=[
+            RewriteRule("seed-to-left", "seed", "set_state", "left"),
+            RewriteRule("seed-to-right", "seed", "set_state", "right"),
+            RewriteRule("left-to-seed", "left", "set_state", "seed"),
+            RewriteRule("right-to-seed", "right", "set_state", "seed"),
+            RewriteRule("grown-to-seed", "grown", "set_state", "seed"),
+            RewriteRule("left-link-anchor", "left", "add_relation", "anchor", "marks"),
+            RewriteRule("left-unlink-anchor", "left", "remove_relation", "anchor", "marks"),
+        ],
         meta_rules=[
             MetaRule(
                 "activate-growth",
-                trigger_state="seed",
+                trigger_state="anchor",
                 action="add_rule",
                 rule=RewriteRule("seed-to-grown", "seed", "set_state", "grown"),
             )
         ],
     )
     env = Environment(
-        allowed_states=frozenset({"seed", "grown"}),
-        allowed_relation_kinds=frozenset(),
-        max_depth=4,
+        allowed_states=frozenset({"seed", "left", "right", "grown", "anchor"}),
+        allowed_relation_kinds=frozenset({"marks"}),
+        max_depth=64,
+        max_expansions=1_000_000,
     )
     return explore(seed, env)
 
