@@ -225,3 +225,10 @@ python3 -m research.relational_evolution.autonomous_bootstrap
 ```
 
 RNF canonicalization uses color refinement plus individualization for node labels and a typed incidence graph for alpha-renaming local rule variables; it sorts left-hand node/relation conditions because they form conjunctions. The implementation keeps an eight-node default limit. Highly symmetric graphs or pattern-incidence graphs can still require substantial branching. Rule names are retained as semantic program references; alpha-renaming rule identifiers is not yet part of the equivalence relation. The current executable slice does not yet implement perturbation schedules, persistence across serialized runs, n-ary relations, or population-level reproduction.
+
+## 15. Research notes
+
+- [turing_encoding.md](turing_encoding.md): the one-rewrite-per-step Turing encoding, its simulation proofs, and the reachability/bootstrap theorems with their limitations.
+- [emergence_note.md](emergence_note.md): why reachability and compression are not evidence of emergence, with controls run against our own constructions.
+- [related_work.md](related_work.md): closest prior work and the random-seed meta-rule experiment.
+- [regimes.md](regimes.md): structural regimes, the transformation category, the candidate meta-invariants as explicit predicates, and one exhaustively checked instance of Meta-Evolutionary Branching (`regimes.py`, `tests/test_regimes.py`).
