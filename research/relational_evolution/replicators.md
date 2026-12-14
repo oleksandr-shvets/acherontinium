@@ -3,9 +3,9 @@
 **Status:** research note, draft of 14 December 2026.
 **Scope:** formalizes the handoff's replicator question (UARS Matrix
 Evolution export, section 4, hypotheses H1 and H2) as explicit predicates
-inside the concrete model of `model.py`, and demonstrates one exhaustively
+inside the concrete model of `scripts/lib/model.py`, and demonstrates one exhaustively
 checked instance of each of three candidate analogues. Code:
-`replicators.py`; checks: `tests/test_replicators.py`.
+`scripts/lib/replicators.py`; checks: `scripts/tests/test_replicators.py`.
 
 Epistemic status: the analogues are *constructed* — each instance carries
 its own mechanism in the seed. Nothing here shows that replication arises

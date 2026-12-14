@@ -7,7 +7,7 @@ same as for one tape, only variables and relation kinds carry the tape index.
 |K(seed, k)| = |Fragments(seed)|**k  (5**k for the canonical seed).
 
 Run from the repository root:
-    python -m research.relational_evolution.ktape
+    python -m research.relational_evolution.lib.ktape
 """
 import inspect
 import lzma

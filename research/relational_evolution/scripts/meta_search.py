@@ -13,12 +13,12 @@ import random
 from itertools import combinations, product
 from math import log2
 
-from ..constructor import adj, construct, match, retarget
-from ..ktape import check, encode
-from ..model import (CreateNodeEffect, NodePattern, RelationEffect, RelationPattern,
+from .lib.constructor import adj, construct, match, retarget
+from .lib.ktape import check, encode
+from .lib.model import (CreateNodeEffect, NodePattern, RelationEffect, RelationPattern,
                     RewriteRule, SystemState, successors)
-from ..turing import NEXT
-from ..universal_interpreter import CONTROLLER, TAPE_CELL
+from .lib.turing import NEXT
+from .lib.universal_interpreter import CONTROLLER, TAPE_CELL
 
 ROLES = (("right", "int"), ("right", "bnd"), ("left", "int"), ("left", "bnd"),
          ("stay", "stay"))

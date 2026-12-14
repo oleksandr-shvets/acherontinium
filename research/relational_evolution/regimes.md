@@ -3,12 +3,12 @@
 **Status:** research note, draft of 14 December 2026.
 **Scope:** formalizes the transformation category, regime equivalence, and the
 three candidate meta-invariants of the UARS handoff inside the concrete model
-of `model.py`, and proves one bounded instance of Meta-Evolutionary
-Branching (MEB) by exhaustive check. Code: `regimes.py`;
-checks: `tests/test_regimes.py`.
+of `scripts/lib/model.py`, and proves one bounded instance of Meta-Evolutionary
+Branching (MEB) by exhaustive check. Code: `scripts/lib/regimes.py`;
+checks: `scripts/tests/test_regimes.py`.
 
 Epistemic status: everything here is relative to the finite engine of
-`model.py`, to the chosen translation class, and to explicit size bounds. No
+`scripts/lib/model.py`, to the chosen translation class, and to explicit size bounds. No
 claim is made about physical reality, other rewriting formalisms, or
 unbounded systems. "Proved" below means "proved for the stated bounded class,
 by an exhaustive computation that the test suite reruns".
@@ -46,7 +46,7 @@ machine-checked, which is the point of grounding the definitions.
 The relation kinds of the engine play the role that arity plays in the
 handoff's binary-versus-hyperrelational example: a rule pattern names kinds
 explicitly and cannot quantify over them (this limitation of the matcher is
-stated and used in `nested.py`). Unlike arity, however, kinds are *mergeable
+stated and used in `scripts/lib/nested.py`). Unlike arity, however, kinds are *mergeable
 and splittable* by a translation, which is what the MEB instance below
 exploits.
 
@@ -67,9 +67,9 @@ Facts about $\mathbf{C}_Q$ in this engine:
 1. **Composition and identities are well defined** because `successors`
    generates only valid states: forward invariance of $K_Q$,
    $S \in K_Q \Rightarrow T(S) \in K_Q$, is a checked property of the engine,
-   not an assumption (`tests/test_regimes.py::test_forward_invariance`).
+   not an assumption (`scripts/tests/test_regimes.py::test_forward_invariance`).
 2. **Morphisms are not invertible in general.** The demo exploration of
-   `model.py` contains directed cycles and dead ends but no claim of
+   `scripts/lib/model.py` contains directed cycles and dead ends but no claim of
    reversibility; the relation $\rightsquigarrow^*_Q$ is a preorder, not an
    equivalence. Mutual reachability $\sim_Q$ (its symmetrization) is the
    equivalence used for branches, as in the handoff.
@@ -248,7 +248,7 @@ isomorphic to that of the original. Then:
    $Q_{\mathrm{ks}} \to Q_{\mathrm{ss}}$ direction (64 state maps, 1 kind
    map, 6 node bijections) and 972 in the reverse (81 state maps, 2 kind
    maps, 6 node bijections) — and testing faithfulness of each
-   (`regimes.py`, rerun by the test suite).
+   (`scripts/lib/regimes.py`, rerun by the test suite).
 2. **Where the obstructions come from.** In the direction
    $Q_{\mathrm{ks}} \to Q_{\mathrm{ss}}$ the kind merge is forced. With an
    injective state map, the translated `act-r` and `act-s` become two

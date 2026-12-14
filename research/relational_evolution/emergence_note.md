@@ -19,7 +19,7 @@ A state is a finite graph of typed nodes and labelled relations together with a 
 | Sequential, table stored as a trie | any k | 10 | 3k+1 |
 | Quantified over tapes | any k | 6 | 1 |
 
-The proofs ([turing_encoding.md](turing_encoding.md)) are written by hand. The implementations are compared with a reference semantics on random runs: the atomic rules for k up to 3, the sequential rules for k = 1, 2, 3, 4 and 6, the quantified rules for k = 1, 2, 3, 4, 6 and 10. The last construction needs universal quantification over tapes, which our rule engine lacks and which `nested.py` adds on top of it. At k = 3, 123 of the 125 atomic rules were exercised. This is testing, not machine verification.
+The proofs ([turing_encoding.md](turing_encoding.md)) are written by hand. The implementations are compared with a reference semantics on random runs: the atomic rules for k up to 3, the sequential rules for k = 1, 2, 3, 4 and 6, the quantified rules for k = 1, 2, 3, 4, 6 and 10. The last construction needs universal quantification over tapes, which our rule engine lacks and which `scripts/lib/nested.py` adds on top of it. At k = 3, 123 of the 125 atomic rules were exercised. This is testing, not machine verification.
 
 ## Reachability says little
 

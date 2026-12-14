@@ -1,9 +1,9 @@
 """Checks behind the claims in replicators.md.
 
 Run from the repository root:
-    python -m pytest research/relational_evolution/tests
+    python -m pytest research/relational_evolution/scripts/tests
 """
-from .. import replicators
+from ..lib import replicators
 
 
 # ---- pattern replication (H1): the copier ----------------------------------

@@ -12,7 +12,7 @@ not exist".
 | Graph rewriting simulates Turing machines (Theorems 1, 2) | Habel and Plump, *Computational completeness of programming languages based on graph transformation*, FOSSACS 2001 [1] | A specific encoding with one rewrite per machine step |
 | A fixed, small rule set is universal (Theorem 3) | Lafont, *Interaction combinators*, 1997: three symbols, six rules [2] | Ten rules interpreting a k-tape table stored as data; no minimality claim |
 | Rules that create or change rules (bootstrap) | Machado, Ribeiro, Heckel, second-order graph grammars, 2015 [3]; reflection in rewriting logic (Clavel, Meseguer; Maude) [4] | A reachability example whose seed carries the rule bodies |
-| A constructor generates the k-tape rule family | Amalgamated transformation [5]; nested rules (Rensink, Kuperus) [6] | None: `nested.py` is a direct instance of both, see section 4 |
+| A constructor generates the k-tape rule family | Amalgamated transformation [5]; nested rules (Rensink, Kuperus) [6] | None: `scripts/lib/nested.py` is a direct instance of both, see section 4 |
 | Random inputs to a map favour some outputs | Dingle, Camargo, Louis, *Input-output maps are strongly biased towards simple outputs*, 2018 [7] | Section 2 measures one hand-made family of maps |
 | Replicator analogues: pattern, rule, invariant replication | von Neumann's universal constructor [8]; Tomita and Murata, self-description on graph-rewriting automata [9] | `replicators.md` separates the three analogue roles as predicates in one exhaustively checked rewrite model, read atemporally |
 | Transformation category and regime-change translations | Adhesive categories and DPO rewriting [10, 11]; multi-amalgamation and nested rules [5, 6] | `regimes.md` instantiates the category on a finite engine with `validate` as the axiom predicate, and regime change as state/kind maps; faithfulness is checked by enumeration, not axiomatized |
@@ -50,7 +50,7 @@ count as failures.
 | L2: + one shared control/symbol kernel | 11.6 | 3072 |
 | L3: + left is the mirror of right | 7.6 | 192 |
 | L4: + boundary rule follows the interior rule | 5.6 | 48 |
-| L5: `constructor.py` (three offsets) | 4.75 | 27 |
+| L5: `scripts/lib/constructor.py` (three offsets) | 4.75 | 27 |
 
 **Modular feedback.** If each rule is tested and kept on its own, the expected
 number of samples is the sum of 1/p over the rules, not the product: 49 260
@@ -119,7 +119,7 @@ categories*, 2014, https://doi.org/10.1017/S0960129512000345, main text without
 checking the appendix proofs. The book chapter [5] states that its theory is
 based on a 2014 article by these authors; the chapter itself was not read.
 
-| `nested.py` | Nested rules [6] | Multi-amalgamation |
+| `scripts/lib/nested.py` | Nested rules [6] | Multi-amalgamation |
 |---|---|---|
 | Kernel rule | existential root of the rule schema | kernel rule |
 | Five cases | disjunction of existential sub-rules under "for all tapes" | five multi-rules of one interaction scheme |
@@ -132,7 +132,7 @@ Two points to respect in a formal translation:
   needs maximal weakly *independent* matching; weakly *disjoint* matching would
   reject tapes that share a preserved node.
 - With maximal matching alone, a row that fits only some tapes would update only
-  those. `nested.py` rejects it.
+  those. `scripts/lib/nested.py` rejects it.
 
 The article's motivating example replaces infinitely many Petri net firing rules
 by one kernel rule and two multi-rules. That is the same step this project took

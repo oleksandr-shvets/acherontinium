@@ -187,7 +187,7 @@ The first deliverable should be a small reproducible environment, not a claim of
 
 ## 14. Reference implementation
 
-`model.py` provides the first executable slice of this environment using only the Python standard library. It implements finite node states, directed typed relations, local state/relation rewrites, rule-adding/removing meta-rules, hard size/type constraints, exact node-relabeling canonicalization, and bounded exhaustive exploration.
+`scripts/lib/model.py` provides the first executable slice of this environment using only the Python standard library. It implements finite node states, directed typed relations, local state/relation rewrites, rule-adding/removing meta-rules, hard size/type constraints, exact node-relabeling canonicalization, and bounded exhaustive exploration.
 
 Rewrite rules can require a left-hand-side context pattern: node-state constraints plus typed relations between named variables (`$self` denotes the focal node). Relation edits on the right-hand side can target those matched variables, so they affect the exact bound pair rather than every node with a matching state label. Each recorded transition includes its pattern match, changed/added/removed nodes, added/removed relations, and any program change. The demo includes a state change enabled only by a matching `marks` relation.
 
@@ -195,9 +195,9 @@ Rewrite rules can require a left-hand-side context pattern: node-state constrain
 
 RNF canonicalization alpha-renames local variables in rule patterns and effects. Rule and meta-rule names remain semantic identifiers, since meta-rules can refer to them by name.
 
-Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) specifies both the machine-specific compiler and a fixed table interpreter, proves exact one-step simulation and its finite-run corollary, and states the bootstrap reachability conditions. `turing.py` generates machine-specific rules and demonstrates right-boundary extension.
+Atomic multi-effect right-hand sides can update several matched node states, create nodes, and add or remove relations. [Relational Turing tape encoding](turing_encoding.md) specifies both the machine-specific compiler and a fixed table interpreter, proves exact one-step simulation and its finite-run corollary, and states the bootstrap reachability conditions. `scripts/lib/turing.py` generates machine-specific rules and demonstrates right-boundary extension.
 
-`universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
+`scripts/lib/universal_interpreter.py` uses five fixed relational rules to read a finite Turing transition table stored as graph data, including left/right boundary extension. Its rule set is independent of the encoded machine.
 
 ### The five fixed interpreter rules
 
@@ -218,9 +218,9 @@ The two extension rules splice the new cell between the current boundary-adjacen
 Run the built-in demonstration from the repository root:
 
 ```sh
-python3 -m research.relational_evolution.model
-python3 -m research.relational_evolution.turing
-python3 -m research.relational_evolution.universal_interpreter
+python3 -m research.relational_evolution.scripts.lib.model
+python3 -m research.relational_evolution.scripts.lib.turing
+python3 -m research.relational_evolution.scripts.lib.universal_interpreter
 python3 -m research.relational_evolution.scripts.autonomous_bootstrap
 ```
 
@@ -231,6 +231,6 @@ RNF canonicalization uses color refinement plus individualization for node label
 - [turing_encoding.md](turing_encoding.md): the one-rewrite-per-step Turing encoding, its simulation proofs, and the reachability/bootstrap theorems with their limitations.
 - [emergence_note.md](emergence_note.md): why reachability and compression are not evidence of emergence, with controls run against our own constructions.
 - [related_work.md](related_work.md): closest prior work and the random-seed meta-rule experiment.
-- [regimes.md](regimes.md): structural regimes, the transformation category, the candidate meta-invariants as explicit predicates, and one exhaustively checked instance of Meta-Evolutionary Branching (`regimes.py`, `tests/test_regimes.py`).
-- [replicators.md](replicators.md): pattern, rule, and invariant replication as explicit predicates on reachable configurations, with one constructed, exhaustively checked instance of each (`replicators.py`, `tests/test_replicators.py`).
+- [regimes.md](regimes.md): structural regimes, the transformation category, the candidate meta-invariants as explicit predicates, and one exhaustively checked instance of Meta-Evolutionary Branching (`scripts/lib/regimes.py`, `scripts/tests/test_regimes.py`).
+- [replicators.md](replicators.md): pattern, rule, and invariant replication as explicit predicates on reachable configurations, with one constructed, exhaustively checked instance of each (`scripts/lib/replicators.py`, `scripts/tests/test_replicators.py`).
 - [handoffs/2026-12-14-UARS-Matrix-Evolution-Research-Export.md](handoffs/2026-12-14-UARS-Matrix-Evolution-Research-Export.md): the UARS Matrix Evolution context package (v1.0) that this research line continues; its terminology constraints (Atemporal, relation-first, atemporal reading of transformation arrows) are binding for the notes above.

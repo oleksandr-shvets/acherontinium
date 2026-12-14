@@ -1,39 +1,6 @@
-"""Finite reference model for autonomous relational rewrite systems."""
+"""Finite reference model for autonomous relational rewrite systems.
 
-from .model import (
-    Environment,
-    CreateNodeEffect,
-    ExplorationCongruenceResult,
-    MetaRule,
-    Node,
-    NodePattern,
-    RelationEffect,
-    Relation,
-    RelationPattern,
-    RewriteRule,
-    StateEffect,
-    SystemState,
-    RnfCongruenceResult,
-    check_exploration_congruence,
-    check_rnf_congruence,
-    explore,
-)
-
-__all__ = [
-    "Environment",
-    "CreateNodeEffect",
-    "ExplorationCongruenceResult",
-    "MetaRule",
-    "Node",
-    "NodePattern",
-    "RelationEffect",
-    "Relation",
-    "RelationPattern",
-    "RewriteRule",
-    "StateEffect",
-    "SystemState",
-    "RnfCongruenceResult",
-    "check_exploration_congruence",
-    "check_rnf_congruence",
-    "explore",
-]
+All code lives under scripts/: library modules in scripts/lib,
+experiment scripts in scripts/, checks in scripts/tests. See README.md
+for the research notes.
+"""

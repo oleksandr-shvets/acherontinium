@@ -14,7 +14,7 @@
     adj_>(x, y) = next(x, y)        adj_<(x, y) = next(y, x)
 
 Run from the repository root:
-    python -m research.relational_evolution.constructor
+    python -m research.relational_evolution.lib.constructor
 """
 import inspect
 import json

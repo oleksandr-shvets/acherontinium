@@ -1,7 +1,7 @@
 """Checks behind the claims in turing_encoding.md and emergence_note.md.
 
 Run from the repository root:
-    python -m pytest research/relational_evolution/tests
+    python -m pytest research/relational_evolution/scripts/tests
 """
 import lzma
 import random
@@ -10,12 +10,12 @@ from itertools import product
 
 import pytest
 
-from .. import ktape, nested, sequential
-from ..scripts import autonomous_bootstrap, curriculum, meta_search
-from ..constructor import CANONICAL, construct, description
-from ..model import MetaRule, SystemState, successors
-from ..turing import NEXT
-from ..universal_interpreter import TAPE_CELL, interpreter_rules
+from ..lib import ktape, nested, sequential
+from .. import autonomous_bootstrap, curriculum, meta_search
+from ..lib.constructor import CANONICAL, construct, description
+from ..lib.model import MetaRule, SystemState, successors
+from ..lib.turing import NEXT
+from ..lib.universal_interpreter import TAPE_CELL, interpreter_rules
 
 STEP = {"R": 1, "L": -1, "S": 0}
 PACKERS = {"lzma": lambda b: len(lzma.compress(b, preset=9 | lzma.PRESET_EXTREME)),

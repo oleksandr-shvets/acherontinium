@@ -19,7 +19,7 @@ Everything is checked exhaustively within the stated caps by
 discovered; the note discusses what that does and does not show.
 
 Run from the repository root:
-    python -m research.relational_evolution.replicators
+    python -m research.relational_evolution.lib.replicators
 """
 from __future__ import annotations
 

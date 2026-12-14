@@ -18,11 +18,11 @@ from dataclasses import replace
 from itertools import combinations, product
 from multiprocessing import Pool
 
-from ..ktape import MOVE_LABEL, encode
+from .lib.ktape import MOVE_LABEL, encode
 from .meta_search import make_rule, read_back
-from ..model import SystemState, successors
-from ..turing import NEXT
-from ..universal_interpreter import TAPE_CELL
+from .lib.model import SystemState, successors
+from .lib.turing import NEXT
+from .lib.universal_interpreter import TAPE_CELL
 
 LABEL_MOVE = {"right": "R", "left": "L", "stay": "S"}
 STEP = {">": 1, "<": -1}

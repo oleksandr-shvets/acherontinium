@@ -50,7 +50,7 @@ At the right boundary, the rule matches `next($self, right_boundary)` and atomic
 2. creates a node `fresh_head` with state `head:q':blank`;
 3. replaces `next($self, right_boundary)` with the two edges `next($self, fresh_head)` and `next(fresh_head, right_boundary)`.
 
-The left-boundary rule is symmetric. The implementation in `turing.py` generates these rules from a finite transition table.
+The left-boundary rule is symmetric. The implementation in `scripts/lib/turing.py` generates these rules from a finite transition table.
 
 ## 3. Fixed-interpreter encoding and simulation theorem
 
@@ -92,12 +92,12 @@ The theorem assumes the unbounded finite-configuration semantics. The executable
 Run the small boundary-extension example with:
 
 ```sh
-python3 -m research.relational_evolution.turing
+python3 -m research.relational_evolution.scripts.lib.turing
 ```
 
 It starts on a blank cell, writes `1`, moves right across the represented boundary, and enters a halting state. The bounded explorer finds two relational classes and one transition.
 
-The compiler is machine-specific: it places the finite transition table into the relational rule set. This demonstrates that the rule language can encode and simulate any finite Turing-machine transition table, given the construction above. `universal_interpreter.py` adds a second construction: five fixed relational rules read the transition table as graph data and execute it without compiling machine-specific rules. Section 5 gives the matching computability upper bound under explicit assumptions.
+The compiler is machine-specific: it places the finite transition table into the relational rule set. This demonstrates that the rule language can encode and simulate any finite Turing-machine transition table, given the construction above. `scripts/lib/universal_interpreter.py` adds a second construction: five fixed relational rules read the transition table as graph data and execute it without compiling machine-specific rules. Section 5 gives the matching computability upper bound under explicit assumptions.
 
 The fixed interpreter is supplied with an encoded finite transition table and input. Its five rewrite rules are fixed independently of that table. Its reference runner still has configurable finite node and step budgets; the mathematical construction allows arbitrarily large finite configurations for each finite computation. The interpreter does not rewrite its own five-rule program, so it does not establish strong autonomy by itself.
 
@@ -167,7 +167,7 @@ Let \(k\ge1\) and \(\delta:(Q\setminus F)\times\Gamma^k\rightharpoonup Q\times\G
 
 **Encoding.** Extend the data graph of Section 3 as follows. There are \(k\) disjoint `next` chains, one per tape, each with its own two boundary nodes. The controller has one `head_i` edge into chain \(i\). Each transition-row node has one `from` and one `to` edge and, for every \(i\), one `reads_i`, `writes_i` and `moves_i` edge. For \(k=1\) the index is omitted.
 
-**Rules.** `ktape.py` builds one rule for each element of the \(k\)-fold product of the five tape fragments (right, right-extend, left, left-extend, stay), giving \(5^k\) rules. A fragment rewrites the symbol under head \(i\) and moves or extends chain \(i\); the combined rule changes `pc` once. For \(k=1\) the result equals `interpreter_rules()`.
+**Rules.** `scripts/lib/ktape.py` builds one rule for each element of the \(k\)-fold product of the five tape fragments (right, right-extend, left, left-extend, stay), giving \(5^k\) rules. A fragment rewrites the symbol under head \(i\) and moves or extends chain \(i\); the combined rule changes `pc` once. For \(k=1\) the result equals `interpreter_rules()`.
 
 ### Theorem 2 — exact one-step correspondence for k tapes
 
@@ -177,7 +177,7 @@ For every valid \(k\)-tape encoding, an undefined transition has no successor, a
 
 ## 7. A fixed rule set for any number of tapes
 
-`sequential.py` gives ten rules that do not depend on \(k\). The price is that one machine step takes several rewrites.
+`scripts/lib/sequential.py` gives ten rules that do not depend on \(k\). The price is that one machine step takes several rewrites.
 
 **Encoding.** Tape nodes \(t_0,\ldots,t_{k-1}\) are linked by `next_tape` to an end marker; the controller has a `first` edge to \(t_0\), and each \(t_i\) has its own `head` edge into its chain. The table is a trie over read tuples. Each state with at least one row has one `root` edge to a trie node. A branch node has one `at` edge to its parent, one `on` edge to a symbol and one `child` edge; there is at most one branch per parent and symbol. A leaf at depth \(k\) has one `next_state` edge and one `action` edge to a chain of \(k\) action nodes linked by `then`, each with one `write` and one `moves` edge.
 
@@ -198,15 +198,15 @@ Let \(E\) be a valid idle encoding of configuration \(C\).
 
 Unlike Theorem 1, a computation that stops because a row is missing may end in an intermediate phase (a halting state has no root and stays idle). A decoder must therefore read `pc`, tapes and heads, not require an `idle` edge. By induction, Theorem 3 gives all finite runs with \((3k+1)n\) rewrites for \(n\) machine steps.
 
-Theorems 2 and 3 are hand proofs. The implementations are checked on randomized runs against an independent reference (`ktape.py`: \(k\le3\); `sequential.py`: \(k\in\{1,2,3,4,6\}\)). This is testing, not machine verification.
+Theorems 2 and 3 are hand proofs. The implementations are checked on randomized runs against an independent reference (`scripts/lib/ktape.py`: \(k\le3\); `scripts/lib/sequential.py`: \(k\in\{1,2,3,4,6\}\)). This is testing, not machine verification.
 
 ## 8. Constructor compression: a negative result
 
-`constructor.py` and `ktape.py` generate the atomic rule sets from a short seed (three move offsets) and \(k\). Serialized rule descriptions use the JSON codec of the constructor interface above; constructor size is that of the Python source of its generating functions. Sizes in bytes:
+`scripts/lib/constructor.py` and `scripts/lib/ktape.py` generate the atomic rule sets from a short seed (three move offsets) and \(k\). Serialized rule descriptions use the JSON codec of the constructor interface above; constructor size is that of the Python source of its generating functions. Sizes in bytes:
 
 | Object | lzma | zlib |
 |---|---|---|
-| constructor source (`ktape.py` functions) | 1228 | 1153 |
+| constructor source (`scripts/lib/ktape.py` functions) | 1228 | 1153 |
 | sequential rule set, any \(k\) | 944 | 888 |
 | atomic rule set, \(k=1\) | 624 | 560 |
 | atomic rule set, \(k=2\) | 1188 | 1250 |
@@ -223,7 +223,7 @@ The present constructor fails condition 5. These figures depend on the encoding 
 
 ## 9. Atomic steps with a quantified rule
 
-`nested.py` gives one scheme of six rules for every \(k\), with one rewrite per machine step. It needs a construct that `model.py` does not have: universal quantification over tapes.
+`scripts/lib/nested.py` gives one scheme of six rules for every \(k\), with one rewrite per machine step. It needs a construct that `scripts/lib/model.py` does not have: universal quantification over tapes.
 
 **Encoding.** As in Section 7, tapes are nodes \(t_i\), each with its own `head` edge into its chain; the controller has a `tape` edge to each. Each table row has one `from` and one `to` edge and, for every tape, one `entry` edge to an entry node with one `for`, `reads`, `writes` and `moves` edge. Indices must be nodes: a pattern cannot quantify over relation kinds such as `head_i`.
 

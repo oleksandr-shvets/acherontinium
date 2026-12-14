@@ -14,7 +14,7 @@ class; two stripped witnesses are translatable. Everything here is checked
 exhaustively at the stated bounds by `tests/test_regimes.py`.
 
 Run from the repository root:
-    python -m research.relational_evolution.regimes
+    python -m research.relational_evolution.lib.regimes
 """
 from __future__ import annotations
 

@@ -14,8 +14,8 @@ from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, transpile
 from qiskit.circuit.library import RC3XGate, ZGate
 from qiskit_aer import AerSimulator
 
-from research.relational_evolution.turing import TMTransition, TuringMachine
-from research.relational_evolution.universal_interpreter import decode_tape, run_program
+from research.relational_evolution.scripts.lib.turing import TMTransition, TuringMachine
+from research.relational_evolution.scripts.lib.universal_interpreter import decode_tape, run_program
 
 STATES = ["start", "a", "b", "halt"]
 SYMBOLS = ["blank", "0", "1"]

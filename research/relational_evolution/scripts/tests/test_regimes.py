@@ -1,12 +1,12 @@
 """Checks behind the claims in regimes.md.
 
 Run from the repository root:
-    python -m pytest research/relational_evolution/tests
+    python -m pytest research/relational_evolution/scripts/tests
 """
 from dataclasses import replace
 
-from ..model import SystemState, canonicalize, successors, validate
-from .. import regimes
+from ..lib.model import SystemState, canonicalize, successors, validate
+from ..lib import regimes
 
 
 INHABITANTS = [
