@@ -100,6 +100,14 @@ semantics"; it is deliberately stronger than validity of the translated
 state, and weaker than ontological equivalence. Translations that ignore
 behavior are called **nominal**.
 
+The standard category-theoretic machinery for graph transformation —
+adhesive categories and the double-pushout approach [10, 11] of
+[related_work.md](related_work.md), with multi-amalgamation [5] and nested
+rules [6] for rule schemes — is the natural home for a treatment of regime
+change beyond the function-translation class used here. This note does not
+use that machinery: it works with the concrete engine and checks
+faithfulness by enumeration rather than axiomatizing it.
+
 ## 4. Regime equivalence, concretely
 
 The handoff asks to distinguish isomorphism, representation equivalence, and

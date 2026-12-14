@@ -15,6 +15,7 @@ not exist".
 | A constructor generates the k-tape rule family | Amalgamated transformation [5]; nested rules (Rensink, Kuperus) [6] | None: `nested.py` is a direct instance of both, see section 4 |
 | Random inputs to a map favour some outputs | Dingle, Camargo, Louis, *Input-output maps are strongly biased towards simple outputs*, 2018 [7] | Section 2 measures one hand-made family of maps |
 | Replicator analogues: pattern, rule, invariant replication | von Neumann's universal constructor [8]; Tomita and Murata, self-description on graph-rewriting automata [9] | `replicators.md` separates the three analogue roles as predicates in one exhaustively checked rewrite model, read atemporally |
+| Transformation category and regime-change translations | Adhesive categories and DPO rewriting [10, 11]; multi-amalgamation and nested rules [5, 6] | `regimes.md` instantiates the category on a finite engine with `validate` as the axiom predicate, and regime change as state/kind maps; faithfulness is checked by enumeration, not axiomatized |
 
 The requirement that a description length include the decoder is standard in
 algorithmic information theory. Section 8 of `turing_encoding.md` is best read
@@ -30,6 +31,8 @@ as a methodological note.
 7. https://doi.org/10.1038/s41467-018-03101-6
 8. J. von Neumann, *Theory of Self-Reproducing Automata*, University of Illinois Press, 1966 (edited posthumously by A. W. Burks); the constructor/description split, known to us from secondary sources.
 9. https://doi.org/10.1007/11553090_71 (abstract level only)
+10. https://doi.org/10.1051/ita:2005028 (abstract level only)
+11. Ehrig, Ehrig, Prange, Taentzig, *Fundamentals of Algebraic Graph Transformation*, Springer, 2006 (title and publisher known; not read here)
 
 ## 2. Which meta-rules make a random seed yield the interpreter?
 
