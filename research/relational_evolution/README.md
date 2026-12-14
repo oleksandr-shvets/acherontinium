@@ -232,3 +232,4 @@ RNF canonicalization uses color refinement plus individualization for node label
 - [emergence_note.md](emergence_note.md): why reachability and compression are not evidence of emergence, with controls run against our own constructions.
 - [related_work.md](related_work.md): closest prior work and the random-seed meta-rule experiment.
 - [regimes.md](regimes.md): structural regimes, the transformation category, the candidate meta-invariants as explicit predicates, and one exhaustively checked instance of Meta-Evolutionary Branching (`regimes.py`, `tests/test_regimes.py`).
+- [replicators.md](replicators.md): pattern, rule, and invariant replication as explicit predicates on reachable configurations, with one constructed, exhaustively checked instance of each (`replicators.py`, `tests/test_replicators.py`).

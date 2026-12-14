@@ -14,6 +14,7 @@ not exist".
 | Rules that create or change rules (bootstrap) | Machado, Ribeiro, Heckel, second-order graph grammars, 2015 [3]; reflection in rewriting logic (Clavel, Meseguer; Maude) [4] | A reachability example whose seed carries the rule bodies |
 | A constructor generates the k-tape rule family | Amalgamated transformation [5]; nested rules (Rensink, Kuperus) [6] | None: `nested.py` is a direct instance of both, see section 4 |
 | Random inputs to a map favour some outputs | Dingle, Camargo, Louis, *Input-output maps are strongly biased towards simple outputs*, 2018 [7] | Section 2 measures one hand-made family of maps |
+| Replicator analogues: pattern, rule, invariant replication | von Neumann's universal constructor [8]; Tomita and Murata, self-description on graph-rewriting automata [9] | `replicators.md` separates the three analogue roles as predicates in one exhaustively checked rewrite model, read atemporally |
 
 The requirement that a description length include the decoder is standard in
 algorithmic information theory. Section 8 of `turing_encoding.md` is best read
@@ -27,6 +28,8 @@ as a methodological note.
    https://doi.org/10.1007/978-3-662-47980-3_6
 6. https://journal.ub.tu-berlin.de/eceasst/article/view/260
 7. https://doi.org/10.1038/s41467-018-03101-6
+8. J. von Neumann, *Theory of Self-Reproducing Automata*, University of Illinois Press, 1966 (edited posthumously by A. W. Burks); the constructor/description split, known to us from secondary sources.
+9. https://doi.org/10.1007/11553090_71 (abstract level only)
 
 ## 2. Which meta-rules make a random seed yield the interpreter?
 
