@@ -1,7 +1,8 @@
 # Related work and the random-seed experiment
 
-**Status:** preliminary survey, December 2026. Based on abstracts and search
-excerpts, not on a full reading of the papers. "Not found" does not mean "does
+**Status:** preliminary survey, December 2026. Sources [6] and the article
+behind [5] were read (see section 4); the rest rests on abstracts and search
+excerpts. "Not found" does not mean "does
 not exist".
 
 ## 1. Prior work
@@ -11,7 +12,7 @@ not exist".
 | Graph rewriting simulates Turing machines (Theorems 1, 2) | Habel and Plump, *Computational completeness of programming languages based on graph transformation*, FOSSACS 2001 [1] | A specific encoding with one rewrite per machine step |
 | A fixed, small rule set is universal (Theorem 3) | Lafont, *Interaction combinators*, 1997: three symbols, six rules [2] | Ten rules interpreting a k-tape table stored as data; no minimality claim |
 | Rules that create or change rules (bootstrap) | Machado, Ribeiro, Heckel, second-order graph grammars, 2015 [3]; reflection in rewriting logic (Clavel, Meseguer; Maude) [4] | A reachability example whose seed carries the rule bodies |
-| A constructor generates the k-tape rule family | Amalgamated transformation [5]; nested rules (Rensink, Kuperus) [6] | None of substance: `nested.py` expresses the atomic step for every k with six quantified rules, so the constructor is not needed once the rule language quantifies over tapes |
+| A constructor generates the k-tape rule family | Amalgamated transformation [5]; nested rules (Rensink, Kuperus) [6] | None: `nested.py` is a direct instance of both, see section 4 |
 | Random inputs to a map favour some outputs | Dingle, Camargo, Louis, *Input-output maps are strongly biased towards simple outputs*, 2018 [7] | Section 2 measures one hand-made family of maps |
 
 The requirement that a description length include the decoder is standard in
@@ -22,7 +23,8 @@ as a methodological note.
 2. https://doi.org/10.1006/inco.1997.2643
 3. https://doi.org/10.1016/j.tcs.2015.01.034
 4. https://maude.cs.illinois.edu/maude1/manual/maude-manual-html/maude-manual_20.html
-5. https://doi.org/10.1007/978-3-662-47980-3_6
+5. Ehrig, Ermel, Golas, Hermann, *Multi-amalgamated transformations*, 2015,
+   https://doi.org/10.1007/978-3-662-47980-3_6
 6. https://journal.ub.tu-berlin.de/eceasst/article/view/260
 7. https://doi.org/10.1038/s41467-018-03101-6
 
@@ -102,4 +104,31 @@ solved 0/20 for m = 1 and m = 3.
   features*, 2003, https://doi.org/10.1038/nature01568, found that complex
   functions evolved by building on simpler rewarded ones. This experiment does
   not contradict that and adds no general principle.
+
+## 4. Is the quantified interpreter already covered by prior work?
+
+Yes. Read for this: Rensink and Kuperus [6], in full; and Golas, Habel and
+Ehrig, *Multi-amalgamation of rules with application conditions in M-adhesive
+categories*, 2014, https://doi.org/10.1017/S0960129512000345, main text without
+checking the appendix proofs. The book chapter [5] states that its theory is
+based on a 2014 article by these authors; the chapter itself was not read.
+
+| `nested.py` | Nested rules [6] | Multi-amalgamation |
+|---|---|---|
+| Kernel rule | existential root of the rule schema | kernel rule |
+| Five cases | disjunction of existential sub-rules under "for all tapes" | five multi-rules of one interaction scheme |
+| All effects in one update | amalgamated rule (Definition 6) | amalgamated rule (Definition 5.1) |
+| Every tape must be covered | the universal condition itself | not implied by maximal matching; needs a nested application condition on the kernel |
+
+Two points to respect in a formal translation:
+
+- Tapes share symbol, state and direction nodes. Multi-amalgamation therefore
+  needs maximal weakly *independent* matching; weakly *disjoint* matching would
+  reject tapes that share a preserved node.
+- With maximal matching alone, a row that fits only some tapes would update only
+  those. `nested.py` rejects it.
+
+The article's motivating example replaces infinitely many Petri net firing rules
+by one kernel rule and two multi-rules. That is the same step this project took
+from 5^k rules to six. Neither construction was run in GROOVE, AGG or Henshin.
 

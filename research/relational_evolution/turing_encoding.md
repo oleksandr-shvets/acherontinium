@@ -245,5 +245,5 @@ For every valid encoding, an undefined transition has no successor, and a define
 | constructor source | 1228 | 1153 |
 | sequential rule set | 944 | 888 |
 
-With quantification counted as part of the rule language, the scheme is the shortest of these and the constructor adds nothing. With its implementation counted, it is about as long as the constructor, and longer than the sequential rule set, which needs no extension. The semantics here is a minimal one written for this project; it has not been checked against amalgamated or nested rules in existing tools.
+With quantification counted as part of the rule language, the scheme is the shortest of these and the constructor adds nothing. With its implementation counted, it is about as long as the constructor, and longer than the sequential rule set, which needs no extension. The construction is not new: it is an instance of nested rules (Rensink and Kuperus, 2009) and of multi-amalgamation with application conditions (Golas, Habel and Ehrig, 2014); see Section 4 of `related_work.md`. The implementation here is a minimal one and has not been compared with an existing tool.
 

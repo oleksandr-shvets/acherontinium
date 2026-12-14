@@ -90,9 +90,9 @@ The split into rules is not discovered from nothing. One rule is one unit of mut
 
 ## Related work
 
-Computational completeness of graph transformation is known [1], as are very small universal rewrite systems [2]. Rules that rewrite rules appear in second-order graph grammars [3] and in reflective rewriting logic [4]. Our constructor resembles rule schemes built by amalgamation [5] or nested quantification [6], and a quantified rule set does replace it. Our quantifier is a minimal one written for this purpose; we have not reproduced the construction in an existing tool. Bias of input-output maps towards simple outputs is studied in [7]. That complex functions evolve by building on simpler rewarded ones was shown with digital organisms [8].
+Computational completeness of graph transformation is known [1], as are very small universal rewrite systems [2]. Rules that rewrite rules appear in second-order graph grammars [3] and in reflective rewriting logic [4]. Our quantified rule set is a direct instance of known constructions, not a new one. In nested rules [6] it is a rule schema under the condition "there is a row such that every tape has one of five cases", which GROOVE's restricted syntax covers. In multi-amalgamation [5] it is an interaction scheme of one kernel rule and five multi-rules; the condition that every tape is covered has to be an application condition on the kernel, and the matching has to allow tapes to share preserved nodes. The same idea describes Petri net firing for any net with one kernel rule and two multi-rules [5]. We have not run our scheme in an existing tool. Bias of input-output maps towards simple outputs is studied in [7]. That complex functions evolve by building on simpler rewarded ones was shown with digital organisms [8].
 
-This survey is preliminary and rests on abstracts and search excerpts (see [related_work.md](related_work.md)).
+This survey is preliminary. Reference [6] and the article behind [5] were read; the others rest on abstracts and search excerpts (see [related_work.md](related_work.md)).
 
 ## Conclusion
 
@@ -104,7 +104,7 @@ In this system, reachability was written into the seed, compression depended on 
 2. Y. Lafont. [Interaction combinators](https://doi.org/10.1006/inco.1997.2643). Information and Computation, 1997.
 3. R. Machado, L. Ribeiro, R. Heckel. [Rule-based transformation of graph rewriting rules](https://doi.org/10.1016/j.tcs.2015.01.034). Theoretical Computer Science, 2015.
 4. M. Clavel, J. Meseguer. [Reflection in rewriting logic, Maude manual](https://maude.cs.illinois.edu/maude1/manual/maude-manual-html/maude-manual_20.html).
-5. [Amalgamated graph transformation](https://doi.org/10.1007/978-3-662-47980-3_6).
+5. H. Ehrig, C. Ermel, U. Golas, F. Hermann. [Multi-amalgamated transformations](https://doi.org/10.1007/978-3-662-47980-3_6). In Graph and Model Transformation, Springer, 2015. Based on U. Golas, A. Habel, H. Ehrig, [Multi-amalgamation of rules with application conditions in M-adhesive categories](https://doi.org/10.1017/S0960129512000345), Mathematical Structures in Computer Science 24(4), 2014.
 6. A. Rensink, J.-H. Kuperus. [Repotting the geraniums: on nested graph transformation rules](https://journal.ub.tu-berlin.de/eceasst/article/view/260).
 7. K. Dingle, C. Camargo, A. Louis. [Input-output maps are strongly biased towards simple outputs](https://doi.org/10.1038/s41467-018-03101-6). Nature Communications, 2018.
 8. R. Lenski, C. Ofria, R. Pennock, C. Adami. [The evolutionary origin of complex features](https://doi.org/10.1038/nature01568). Nature, 2003.
