@@ -95,6 +95,10 @@ In that baseline, $\omega_{\mathrm{BD}}$ remains a free input; observational bou
 
 [Atemporal Evolution of Relation Substrate](research/relational_evolution/README.md) specifies a finite rewrite-system model and a reproducible experimental environment for studying structural and rule-level change. It is a formal-computational research proposal; it does not establish UARS or derive physical time or spacetime.
 
+## Exploratory research direction: Achronous Relational Reality
+
+[Achronous Relational Reality](research/relational-quantum-foundations/ACHRONOUS_RELATIONAL_REALITY.md) investigates the relationship between relational quantum mechanics, soft perspectivism, cross-perspective consistency, relational clocks, and the emergence of causal and metric structure. It introduces URCP (UARS Relational Consistency Principle) and a constraint-based formal direction as explicitly provisional research hypotheses, not established results.
+
 ## Separate speculative direction: Substrate Evolution
 
 [Substrate Evolution](research/substrate-evolution/readme.md) is a civilizational-futurist scenario collection, kept separate from UARS/URG physics. Its ideas about achronous computing and Inner/Outer Civilizations are not derived from the theory's axioms or equations and have no mathematical or empirical support established here. They should not be read as physical claims or predictions.
