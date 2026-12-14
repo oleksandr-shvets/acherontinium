@@ -10,7 +10,7 @@ from itertools import product
 
 import pytest
 
-from .. import curriculum, ktape, meta_search, sequential
+from .. import curriculum, ktape, meta_search, nested, sequential
 from .. import autonomous_bootstrap
 from ..constructor import CANONICAL, construct, description
 from ..model import MetaRule, SystemState, successors
@@ -121,6 +121,38 @@ def test_sequential_missing_row_changes_no_machine_data(k, missing_tape):
     assert {kind for _, kind, _ in before ^ after} <= {"idle", "reading", "at"}
 
 
+# ---- Theorem 4: quantified rule ----------------------------------------------
+
+def quantified(table, k):
+    nodes, edges, env = nested.encode(table, k)
+    return nested.successors_of(SystemState.create(nodes, edges), env)
+
+
+@pytest.mark.parametrize("k, runs", [(1, 40), (2, 40), (3, 20), (6, 5)])
+def test_quantified_random_runs(k, runs):
+    rng = random.Random(k)
+    for _ in range(runs):
+        nested.check(rng, k)
+
+
+def test_quantified_scheme_does_not_depend_on_k():
+    assert len(nested.CASES) == 5
+
+
+@pytest.mark.parametrize("k, mismatched", [(1, 0), (2, 0), (2, 1), (3, 2)])
+def test_quantified_step_needs_every_tape(k, mismatched):
+    read = tuple("1" if i == mismatched else "_" for i in range(k))
+    table = {("s", read): ("t", ("0",) * k, ("R",) * k)}
+    assert not quantified(table, k)
+
+
+def test_quantified_partial_row_is_ignored():
+    """A row matching only one tape must not add a second, partial update."""
+    table = {("s", ("_", "_")): ("t", ("0", "0"), ("R", "R")),
+             ("s", ("_", "1")): ("u", ("1", "1"), ("L", "L"))}
+    assert len(quantified(table, 2)) == 1
+
+
 # ---- bootstrap ---------------------------------------------------------------
 
 def test_bootstrap_demo():
@@ -167,6 +199,9 @@ def test_compression_comparisons(packer):
     shortest = size(description(sequential.sequential_rules()))
     assert atomic[1] < size(source) < atomic[3]
     assert shortest < size(source)
+    nested_sizes = {name: packed[packer] for name, (_, packed) in nested.sizes().items()}
+    assert nested_sizes["nested scheme (6 rules)"] < shortest
+    assert nested_sizes["scheme + quantifier code"] > size(source)
 
 
 def test_random_seed_counts():

@@ -1,7 +1,7 @@
 # Relational Encoding of a Turing Tape
 
 **Status:** Exact simulation and bootstrap reachability theorems; k-tape extensions (v0.4)
-**Scope:** Deterministic Turing machines with left/right/stay moves; one tape in Sections 1–5, k tapes in Sections 6–8
+**Scope:** Deterministic Turing machines with left/right/stay moves; one tape in Sections 1–5, k tapes in Sections 6–9
 
 ## 1. Machine-specific encoding
 
@@ -213,10 +213,37 @@ Theorems 2 and 3 are hand proofs. The implementations are checked on randomized 
 | atomic rule set, \(k=3\) | 3140 | 4762 |
 | atomic rule set, \(k=4\) | 12264 | 24241 |
 
-For \(k\ge3\) the constructor plus seed is shorter than the atomic rule set it generates. This advantage comes from requiring one rule per machine step: the sequential interpreter is shorter than the constructor itself and serves every \(k\).
+For \(k\ge3\) the constructor plus seed is shorter than the atomic rule set it generates. The advantage does not survive comparison with other rule sets for the same task: the sequential interpreter is shorter than the constructor and serves every \(k\), and Section 9 shows that a rule language with universal quantification needs no constructor even for atomic steps.
 
 The four conditions of Section 4 also do not count the constructor, so a constructor that contains nearly all the information can satisfy them. For a target family we add:
 
 5. the constructor description plus all target-specific seeds is shorter, by a margin and under a compressor fixed in advance, than the shortest known description of rule sets that serve the same family, including interpreters that use more rewrites per machine step.
 
 The present constructor fails condition 5. These figures depend on the encoding (JSON rules against Python source) and on the compressor, omit some module-level constants of the constructor, and count only rules, not the data graph. They are a baseline, not a measure of algorithmic information, and they do not show that no better constructor exists.
+
+## 9. Atomic steps with a quantified rule
+
+`nested.py` gives one scheme of six rules for every \(k\), with one rewrite per machine step. It needs a construct that `model.py` does not have: universal quantification over tapes.
+
+**Encoding.** As in Section 7, tapes are nodes \(t_i\), each with its own `head` edge into its chain; the controller has a `tape` edge to each. Each table row has one `from` and one `to` edge and, for every tape, one `entry` edge to an entry node with one `for`, `reads`, `writes` and `moves` edge. Indices must be nodes: a pattern cannot quantify over relation kinds such as `head_i`.
+
+**Scheme.** A kernel rule matches the controller, its state and a row from that state, and retargets `pc`. Five case rules describe one tape (right, right-extend, left, left-extend, stay). A kernel match applies only if **every** tape has exactly one matching case for that row. The effects of the kernel and of all these cases are then applied as one update.
+
+### Theorem 4 — one-step correspondence for the quantified scheme
+
+For every valid encoding, an undefined transition has no successor, and a defined transition has exactly one successor up to fresh-node renaming, which is a valid encoding of the machine successor.
+
+**Proof.** The kernel matches each row from the current state. A case matches tape \(i\) only if that row's entry for \(t_i\) reads the symbol under head \(i\), so a row covers all tapes only if it is the row of \(\delta\) for the current state and read tuple. There is at most one such row. A row that matches only some tapes is rejected by the covering condition; without that condition it would produce a partial update. For the covering row, the direction and the chain select exactly one case per tape, as in Theorem 1. Cases of different tapes change disjoint edges and create distinct cells, so the combined update preserves every tape invariant and decodes to the machine successor. \(\square\)
+
+**Sizes** in bytes, lzma / zlib:
+
+| Object | lzma | zlib |
+|---|---|---|
+| nested scheme, six rules | 652 | 586 |
+| source of the quantifier implementation | 756 | 657 |
+| scheme plus quantifier source | 1272 | 1199 |
+| constructor source | 1228 | 1153 |
+| sequential rule set | 944 | 888 |
+
+With quantification counted as part of the rule language, the scheme is the shortest of these and the constructor adds nothing. With its implementation counted, it is about as long as the constructor, and longer than the sequential rule set, which needs no extension. The semantics here is a minimal one written for this project; it has not been checked against amalgamated or nested rules in existing tools.
+

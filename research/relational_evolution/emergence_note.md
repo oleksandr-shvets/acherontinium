@@ -17,8 +17,9 @@ A state is a finite graph of typed nodes and labelled relations together with a 
 | Atomic, one tape | 1 | 5 | 1 |
 | Atomic, k tapes | k | 5^k | 1 |
 | Sequential, table stored as a trie | any k | 10 | 3k+1 |
+| Quantified over tapes | any k | 6 | 1 |
 
-The proofs ([turing_encoding.md](turing_encoding.md)) are written by hand. The implementations are compared with a reference semantics on random runs: the atomic rules for k up to 3, the sequential rules for k = 1, 2, 3, 4 and 6. At k = 3, 123 of the 125 atomic rules were exercised. This is testing, not machine verification.
+The proofs ([turing_encoding.md](turing_encoding.md)) are written by hand. The implementations are compared with a reference semantics on random runs: the atomic rules for k up to 3, the sequential rules for k = 1, 2, 3, 4 and 6, the quantified rules for k = 1, 2, 3, 4, 6 and 10. The last construction needs universal quantification over tapes, which our rule engine lacks and which `nested.py` adds on top of it. At k = 3, 123 of the 125 atomic rules were exercised. This is testing, not machine verification.
 
 ## Reachability says little
 
@@ -31,13 +32,17 @@ A constructor generates the k-tape atomic rules from a seed of three move offset
 | Object | lzma | zlib |
 | --- | --- | --- |
 | Constructor source (Python) | 1228 | 1153 |
-| Sequential rule set, any k (JSON) | 944 | 888 |
-| Atomic rule set, k = 1 | 624 | 560 |
+| Atomic rule set, k = 1 (JSON) | 624 | 560 |
 | Atomic rule set, k = 2 | 1188 | 1250 |
 | Atomic rule set, k = 3 | 3140 | 4762 |
 | Atomic rule set, k = 4 | 12264 | 24241 |
+| Sequential rule set, any k | 944 | 888 |
+| Quantified rule set, any k | 652 | 586 |
+| Quantified rule set plus quantifier source | 1272 | 1199 |
 
-From k = 3 the constructor is clearly shorter than the rules it generates, and the seed adds only a few bytes. The advantage disappears against the sequential interpreter, which is shorter than the constructor and serves every k. It came from demanding one rewrite per machine step.
+From k = 3 the constructor is clearly shorter than the rules it generates, and the seed adds only a few bytes. The advantage does not survive a comparison with other rule sets for the same task. The sequential interpreter is shorter than the constructor and serves every k, at the price of 3k+1 rewrites per machine step.
+
+That price is not necessary. Six rules with a "for every tape" quantifier perform an atomic step for any k. So the constructor was compensating for something the rule language could not express, not for the demand for atomic steps. Its output is redundant once the language quantifies over tapes. If the quantifier's implementation is counted, that route is about as long as the constructor.
 
 A compression criterion for a bootstrap should therefore count the constructor, and should compare with the shortest known rule sets for the same task, including slower ones. The figures compare JSON with Python and depend on the compressor. They are a baseline, not a measure of algorithmic information.
 
@@ -85,7 +90,7 @@ The split into rules is not discovered from nothing. One rule is one unit of mut
 
 ## Related work
 
-Computational completeness of graph transformation is known [1], as are very small universal rewrite systems [2]. Rules that rewrite rules appear in second-order graph grammars [3] and in reflective rewriting logic [4]. Our constructor resembles rule schemes built by amalgamation [5] or nested quantification [6]. We have not checked whether nested rules can express an atomic k-tape step with a rule set independent of k. Bias of input-output maps towards simple outputs is studied in [7]. That complex functions evolve by building on simpler rewarded ones was shown with digital organisms [8].
+Computational completeness of graph transformation is known [1], as are very small universal rewrite systems [2]. Rules that rewrite rules appear in second-order graph grammars [3] and in reflective rewriting logic [4]. Our constructor resembles rule schemes built by amalgamation [5] or nested quantification [6], and a quantified rule set does replace it. Our quantifier is a minimal one written for this purpose; we have not reproduced the construction in an existing tool. Bias of input-output maps towards simple outputs is studied in [7]. That complex functions evolve by building on simpler rewarded ones was shown with digital organisms [8].
 
 This survey is preliminary and rests on abstracts and search excerpts (see [related_work.md](related_work.md)).
 
