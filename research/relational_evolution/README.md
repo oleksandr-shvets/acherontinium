@@ -1,4 +1,4 @@
-# Autonomous Evolution of Relational Computational Systems
+# Atemporal Evolution of Relation Substrate
 
 **Status:** Research model and experimental-environment specification (v0.1)
 **Project:** Acherontinium / Relational Normal Forms

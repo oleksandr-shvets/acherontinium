@@ -91,9 +91,9 @@ The minimal order-plus-volume example in [L0-L1-toy-map.md](L0-L1-toy-map.md) ma
 The model equations and their weak-field checks are documented in [FORMALIZATION.md](FORMALIZATION.md) and [derivations.md](derivations.md).
 In that baseline, $\omega_{\mathrm{BD}}$ remains a free input; observational bounds constrain it but UARS does not derive its value. The listed Brans–Dicke results are known model outputs, not new results claimed for GR or UARS.
 
-## Exploratory formal direction: Relational Evolution
+## Exploratory formal direction: Atemporal Evolution of Relation Substrate
 
-[Autonomous Evolution of Relational Computational Systems](research/relational_evolution/README.md) specifies a finite rewrite-system model and a reproducible experimental environment for studying structural and rule-level change. It is a formal-computational research proposal; it does not establish UARS or derive physical time or spacetime.
+[Atemporal Evolution of Relation Substrate](research/relational_evolution/README.md) specifies a finite rewrite-system model and a reproducible experimental environment for studying structural and rule-level change. It is a formal-computational research proposal; it does not establish UARS or derive physical time or spacetime.
 
 ## Separate speculative direction: Substrate Evolution
 
