@@ -387,15 +387,15 @@ unmerge two states that the state map must collapse.
    This is the concrete confirmation of the handoff's own suspicion
    (§9.2): a representation change *can* be faithful, and here one is.
 2. **An asymmetry survives.** One direction of the branch remains blocked
-   under every encoding tried. Conjecture (unchecked beyond this pair):
-   what resists encoding is *state-cardinality pressure* — an inhabitant
-   whose behavior loads more states than the target regime provides
-   cannot be encoded, because gadgets add nodes and edges but the state
-   map stays a function. Kinds, by contrast, are encodable away by
-   markers. If this conjecture held generally, regime inaccessibility
-   under rich translation classes would live in the state dimension, not
-   the relation-kind dimension — which would sharpen what "structurally
-   distinct regimes" can mean.
+   under every encoding tried. Reading at the time of section 6: what
+   resists encoding is *state-cardinality pressure* — an inhabitant whose
+   behavior loads more states than the target regime provides cannot be
+   encoded, because gadgets add nodes and edges but the state map stays a
+   function. Kinds, by contrast, are encodable away by markers. Section
+   7.4 tests this on a generated regime family and *refines* it: the
+   budget that matters is the target's **total** state count, inert
+   states included, because a state map can conscript an inert state into
+   behavior.
 3. **Method.** The faithfulness question is settled by enumeration, not
    by intuition: the encoding that collapses the branch is the kind of
    construction the restricted class was silently excluding, and the
@@ -409,6 +409,60 @@ but to the *representational resources* (here: fresh marker nodes and
 states) that translations may use. MEB, if it exists at all, must be
 proved against translation classes that already include structural
 encodings — a class in which this instance fails.
+
+### 7.4 Testing the state-budget conjecture on a regime family
+
+Section 7.3 conjectured that inaccessibility under the structural class
+lives in the state dimension: kinds are encodable away by markers, states
+are not, because the state map stays a function. Its first formulation —
+*faithful encoding exists iff the source's behaviorally loaded states fit
+into the target's* — is **false**, and the way it fails is instructive.
+
+The test family (`scripts/lib/state_conjecture.py`, rerun by
+`scripts/tests/test_conjecture.py`): regime Q(m, n) has m relation kinds
+and n cycle states plus one inert anchor state; inhabitant I(m, n) is a
+drive node whose state cycles through all n states, each transition gated
+by its own kind, so every cycle state is behaviorally load-bearing. For
+every ordered pair the full structural search of section 7 runs. With
+m = 1 on both sides, n_src, n_tgt ∈ {2, 3, 4}:
+
+| faithful encodings | n_tgt = 2 | n_tgt = 3 | n_tgt = 4 |
+| --- | --- | --- | --- |
+| **n_src = 2** | 72 | 240 | 600 |
+| **n_src = 3** | **72** | 480 | 1800 |
+| **n_src = 4** | **0** | **480** | 3600 |
+
+Two cells break the first formulation, both in the same direction: (3 → 2)
+and (4 → 3) are faithfully translatable despite the target having fewer
+*cycle* states. The mechanism, read off the smallest witness of (3 → 2)
+(`states{s0=a, s1=s0, s2=s1}`, depth-0 gadgets): the state map puts one
+source phase onto the target's **inert anchor state**, and the cycle runs
+through it — the anchor node stays behaviorally inert (it has no outgoing
+edges, so no rule ever fires on it), but its state now participates in the
+drive node's cycle. An inert state is a spare register.
+
+The refined conjecture, supported on all nine pairs of the matrix, on the
+kind matrix (n = 2, m_src, m_tgt ∈ {1, 2}: kinds never block), and on the
+combined pairs:
+
+> A faithful structural encoding exists iff the source's loaded-state
+> count is at most the target's **total** state count, inert states
+> included: n_src ≤ |states(Q_tgt)|.
+
+This subsumes the MEB pair's blocking (section 7.2): S_ss loads 4 states
+and Q_ks has 3 in total, so no encoding — structural or not — can fit it;
+S_ks loads 3 into Q_ss's total of 4, with the kind dimension absorbed by
+markers. It also corrects the section 7.2 reading: the block is not
+"load-bearing states into load-bearing states" but a budget statement
+about the target regime as a whole.
+
+Status: a conjecture with one supporting family, not a theorem. What is
+shown is that the naive per-node formulation is false and that the total-
+budget formulation survives every pair tried at these bounds. Open: a
+proof (or a counterexample family) for the budget statement; whether
+inhabitants whose dynamics cannot be cyclically conscripted (no inert
+states to sacrifice on the source side) obey the stricter naive bound;
+and the same question for meta-rule-carrying inhabitants.
 
 ## 8. Relation to the earlier notes
 
