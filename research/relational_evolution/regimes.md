@@ -1,11 +1,14 @@
 # Regimes, meta-invariants, and one bounded instance of meta-evolutionary branching
 
-**Status:** research note, draft of 14 December 2026.
-**Scope:** formalizes the transformation category, regime equivalence, and the
-three candidate meta-invariants of the UARS handoff inside the concrete model
-of `scripts/lib/model.py`, and proves one bounded instance of Meta-Evolutionary
-Branching (MEB) by exhaustive check. Code: `scripts/lib/regimes.py`;
-checks: `scripts/tests/test_regimes.py`.
+**Status:** research note, draft of 14 December 2026; section 7 added the
+same day after the encoding experiment.
+**Scope:** formalizes the transformation category, regime equivalence, and
+the three candidate meta-invariants of the UARS handoff inside the concrete
+model of `scripts/lib/model.py`, proves one bounded instance of
+Meta-Evolutionary Branching (MEB) by exhaustive check, and then tests that
+instance against structural encodings — where it fails. Code:
+`scripts/lib/regimes.py`, `scripts/lib/encoding.py`; checks:
+`scripts/tests/test_regimes.py`, `scripts/tests/test_encoding.py`.
 
 Epistemic status: everything here is relative to the finite engine of
 `scripts/lib/model.py`, to the chosen translation class, and to explicit size bounds. No
@@ -285,12 +288,10 @@ isomorphic to that of the original. Then:
      applies in full: whether some structural encoding of the two-kind
      behavior inside the one-kind regime (or of the four-state dynamics
      inside the three-state alphabet) is faithful is exactly the
-     encoding-invariance question (handoff task 5) and is **not settled
-     here**. What is settled is that within the stated translation class,
-     the branch separation holds by exhaustive check rather than by fiat:
-     no rule of the transformation system "prohibits" the translation;
-     every translation the system allows was tried and failed
-     faithfulness.
+     encoding-invariance question (handoff task 5). Section 7 answers it
+     for this pair, by extending the translation class and re-running the
+     enumeration: the answer is yes in one direction, so the MEB instance
+     does not survive representation change.
 
 ### 6.4 What this does and does not establish
 
@@ -303,10 +304,13 @@ Established (within the stated model, bounds, and translation class):
   control pair).
 - The three candidate meta-invariants can be made explicit predicates, and
   two of them are theorems of this engine at these bounds.
+- **The instance does not survive representation change**: under the
+  extended translation class with structural encodings (section 7), the
+  pair becomes one-directionally translatable and the mutual
+  inaccessibility fails.
 
 Not established:
 
-- That the instance survives structural encodings (task 5).
 - That the meta-invariant set $\mathbb M$ is universal, or that these
   predicates are the right formalizations of the handoff's candidates
   (individuation in particular is formalized here at its strictest
@@ -315,10 +319,98 @@ Not established:
   nodes (the pair's rules only change node states), about inhabitants
   carrying meta-rules, about unbounded regimes, or about regime changes
   that alter the resource caps mid-derivation.
-- That MEB, so instantiated, is representation-independent or
-  ontologically significant (handoff tasks on independence levels B and C).
+- Encoding invariance beyond this pair: section 7 answers handoff task 5
+  for one instance, negatively for branch survival; whether *any* two
+  invariant-sharing regimes remain mutually inaccessible under the
+  extended class is open.
+- That MEB is impossible in general, or representation-independent when
+  it does occur (independence levels B and C).
 
-## 7. Relation to the earlier notes
+## 7. Encoding invariance: the branch is not representation-independent
+
+Section 6 left the handoff's §9.2 caveat open: the translation class
+contained only relabelings and alphabet maps, so the mutual inaccessibility
+could have been an artifact of that restriction. This section extends the
+class with **structural encodings** and re-runs the same exhaustive
+procedure (`scripts/lib/encoding.py`, rerun by
+`scripts/tests/test_encoding.py`).
+
+### 7.1 The gadget class
+
+For each source relation kind, a translation fixes a **gadget**:
+
+- **depth 0**: every edge of the kind is retyped to a chosen target kind —
+  the alphabet-map case of section 6;
+- **depth 1**: every edge $u \to^k v$ is replaced by $u \to^{t} m \to^{t} v$
+  through a fresh **marker node** $m$ in a chosen state of the target
+  regime — the standard auxiliary-node encoding.
+
+The gadget is uniform per kind, which is what makes the translated rules
+sound: a depth-1 pattern $(A, k, B)$ translates to the two patterns
+$(A, t, M), (M, t, B)$ plus the node condition on $M$, and this pattern
+matches exactly the gadget images of the kind's edges. Rule effects
+translate by the same gadget (an added edge creates its marker; a removed
+edge would need to delete it, so depth-1 gadgets are offered only to kinds
+whose rules never remove relations — inert here, since both inhabitants
+only change node states). Node maps stay fixed at the identity (behavior
+is relabeling-invariant), so the full search space per direction is:
+state maps × per-kind gadget choices.
+
+### 7.2 The result, by enumeration
+
+| Direction | Admissible encodings | Faithful | Verdict |
+| --- | --- | --- | --- |
+| $(Q_{\mathrm{ks}}, S_{\mathrm{ks}}) \to Q_{\mathrm{ss}}$ | 1600 | **192** | branch collapses |
+| $(Q_{\mathrm{ss}}, S_{\mathrm{ss}}) \to Q_{\mathrm{ks}}$ | 648 | 0 | stays blocked |
+
+The minimal faithful encoding in the first direction is small: map states
+identically, retype $r$-edges directly to $t$, and route $s$-edges through
+a marker in state $e$ — the one state the inhabitants never use. The
+marker carries the distinction that the kind used to carry: `act-r`
+matches $t$-edges to $c$-nodes directly, `act-s` matches $t$-paths through
+$e$-markers, and neither matches the other's gadgets, so the reachability
+graph is isomorphic to the original despite the changed representation.
+192 of the 1600 admissible encodings are faithful, so this is not a
+needle hidden in the search space.
+
+In the reverse direction the forced state merge (four behaviorally
+load-bearing states into three) blocks every encoding, structural ones
+included. No gadget can avoid it: markers consume states but cannot
+unmerge two states that the state map must collapse.
+
+### 7.3 What follows
+
+1. **Handoff task 5, answered for this pair, negatively for branch
+   survival.** The mutual inaccessibility of section 6 was an artifact of
+   the restricted translation class. Under structural encodings the pair
+   is one-directionally translatable, so it is no longer an MEB instance.
+   This is the concrete confirmation of the handoff's own suspicion
+   (§9.2): a representation change *can* be faithful, and here one is.
+2. **An asymmetry survives.** One direction of the branch remains blocked
+   under every encoding tried. Conjecture (unchecked beyond this pair):
+   what resists encoding is *state-cardinality pressure* — an inhabitant
+   whose behavior loads more states than the target regime provides
+   cannot be encoded, because gadgets add nodes and edges but the state
+   map stays a function. Kinds, by contrast, are encodable away by
+   markers. If this conjecture held generally, regime inaccessibility
+   under rich translation classes would live in the state dimension, not
+   the relation-kind dimension — which would sharpen what "structurally
+   distinct regimes" can mean.
+3. **Method.** The faithfulness question is settled by enumeration, not
+   by intuition: the encoding that collapses the branch is the kind of
+   construction the restricted class was silently excluding, and the
+   blocked direction stays blocked for a reason (the state-merge
+   pigeonhole) that only the enumeration makes visible at these bounds.
+
+The consequence for the UARS program is the same methodological one as in
+section 6, one level stronger: branching claims are relative not only to
+the transformation system and the equivalence demanded of translations,
+but to the *representational resources* (here: fresh marker nodes and
+states) that translations may use. MEB, if it exists at all, must be
+proved against translation classes that already include structural
+encodings — a class in which this instance fails.
+
+## 8. Relation to the earlier notes
 
 `turing_encoding.md` and `emergence_note.md` work at the object level of a
 single regime and show that reachability and compression under-derive
