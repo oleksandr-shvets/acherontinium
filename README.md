@@ -80,20 +80,24 @@ UARS distinguishes two levels and one concrete physical research direction:
 
 | Level | Meaning | Status |
 |---|---|---|
-| **L0 — UARS ontology** | The atemporal relational substrate $\mathcal U=(\mathcal C,\mathcal R,\mathcal T,\mathcal I)$. It assumes no physical time, spacetime, causal order, or metric. Transformations in $\mathcal T$ are formal relations, not physical evolution. | Foundational hypothesis; mathematical structure remains to be specified. |
-| **L1 — Effective causal-metric description** | An emergent event set $\mathcal E$, causal order $\prec$, signal conditions $\Phi$, clock observables, and, where reconstructible, an effective metric $g_{\mathrm{eff}}$. | Conditional interface; not derived from L0. |
-| **URG — UARS Relational Gravity** | A proposed L1 physical interpretation with a concrete massless Jordan-frame Brans–Dicke scalar–tensor baseline and universal metric coupling. | Research hypothesis; its PPN parameter $\gamma=(\omega_{\mathrm{BD}}+1)/(\omega_{\mathrm{BD}}+2)$ is constrained by Cassini, and the L0-to-L1 emergence remains open. The earlier fixed-spatial-metric ansatz is a restricted toy model that fails the light-deflection test. |
+| **L0 — UARS ontology** | The atemporal relational substrate $\\mathcal U=(\\mathcal C,\\mathcal R,\\mathcal T,\\mathcal I)$. It assumes no physical time, spacetime, causal order, or metric. Transformations in $\\mathcal T$ are formal relations, not physical evolution. | Foundational hypothesis; mathematical structure remains to be specified. |
+| **L1 — Effective causal-metric description** | An emergent event set $\\mathcal E$, causal order $\\prec$, signal conditions $\\Phi$, clock observables, and, where reconstructible, an effective metric $g_{\\mathrm{eff}}$. | Conditional interface; not derived from L0. |
+| **URG — UARS Relational Gravity** | A proposed L1 physical interpretation with a concrete massless Jordan-frame Brans–Dicke scalar–tensor baseline and universal metric coupling. | Research hypothesis; its PPN parameter $\\gamma=(\\omega_{\\mathrm{BD}}+1)/(\\omega_{\\mathrm{BD}}+2)$ is constrained by Cassini, and the L0-to-L1 emergence remains open. The earlier fixed-spatial-metric ansatz is a restricted toy model that fails the light-deflection test. |
 
 **URG v1 is the relational-ontology interpretation of the selected Brans–Dicke L1 model.** It is not a distinct set of gravity equations and introduces no independently derived physical propagation law. The selected Jordan-frame model has constant locally measured light speed; field-dependent coordinate speeds are metric-coordinate effects. Any future URG version with new dynamics must specify its own action/equations, matter coupling, and observable departures.
 
-The minimal order-plus-volume example in [L0-L1-toy-map.md](L0-L1-toy-map.md) makes the interface explicit and includes a worked $\mathbb Z^4$-to-Minkowski map. That example encodes the target cone and dimension, so it checks the map but does not derive physical causality, a clock mechanism, or Brans–Dicke dynamics from L0.
+The minimal order-plus-volume example in [L0-L1-toy-map.md](L0-L1-toy-map.md) makes the interface explicit and includes a worked $\\mathbb Z^4$-to-Minkowski map. That example encodes the target cone and dimension, so it checks the map but does not derive physical causality, a clock mechanism, or Brans–Dicke dynamics from L0.
 
 The model equations and their weak-field checks are documented in [FORMALIZATION.md](FORMALIZATION.md) and [derivations.md](derivations.md).
-In that baseline, $\omega_{\mathrm{BD}}$ remains a free input; observational bounds constrain it but UARS does not derive its value. The listed Brans–Dicke results are known model outputs, not new results claimed for GR or UARS.
+In that baseline, $\\omega_{\\mathrm{BD}}$ remains a free input; observational bounds constrain it but UARS does not derive its value. The listed Brans–Dicke results are known model outputs, not new results claimed for GR or UARS.
 
 ## Exploratory formal direction: Atemporal Evolution of Relation Substrate
 
 [Atemporal Evolution of Relation Substrate](research/relational_evolution/README.md) specifies a finite rewrite-system model and a reproducible experimental environment for studying structural and rule-level change. It is a formal-computational research proposal; it does not establish UARS or derive physical time or spacetime.
+
+## Exploratory research direction: Achronous Relational Reality
+
+[Achronous Relational Reality](research/relational-quantum-foundations/ACHRONOUS_RELATIONAL_REALITY.md) investigates the relationship between relational quantum mechanics, soft perspectivism, cross-perspective consistency, relational clocks, and the emergence of causal and metric structure. It introduces URCP (UARS Relational Consistency Principle) and a constraint-based formal direction as explicitly provisional research hypotheses, not established results.
 
 ## Separate speculative direction: Substrate Evolution
 
@@ -147,30 +151,30 @@ The identification of these invariants is a central objective of the mathematica
 
 A preliminary formal representation of UARS can be expressed as:
 
-\[
-\mathcal{U} = (\mathcal{C}, \mathcal{R}, \mathcal{T}, \mathcal{I})
-\]
+\\[
+\\mathcal{U} = (\\mathcal{C}, \\mathcal{R}, \\mathcal{T}, \\mathcal{I})
+\\]
 
 Where:
 
-- \(\mathcal{C}\) — a space of admissible structural configurations;
-- \(\mathcal{R}\) — relational structure connecting configurations;
-- \(\mathcal{T}\) — a set of admissible computational transformations;
-- \(\mathcal{I}\) — a set of structural invariants.
+- \\(\\mathcal{C}\\) — a space of admissible structural configurations;
+- \\(\\mathcal{R}\\) — relational structure connecting configurations;
+- \\(\\mathcal{T}\\) — a set of admissible computational transformations;
+- \\(\\mathcal{I}\\) — a set of structural invariants.
 
-Importantly, \(\mathcal{C}\) is not necessarily a geometric configuration space in the conventional physical sense.
+Importantly, \\(\\mathcal{C}\\) is not necessarily a geometric configuration space in the conventional physical sense.
 
-Likewise, \(\mathcal{T}\) should not initially be interpreted as evolution through physical time.
+Likewise, \\(\\mathcal{T}\\) should not initially be interpreted as evolution through physical time.
 
 It represents formal transformation rules.
 
 A transformation may be represented as:
 
-\[
-\tau: C_i \rightarrow C_j
-\]
+\\[
+\\tau: C_i \\rightarrow C_j
+\\]
 
-where \(C_i,C_j \in \mathcal{C}\).
+where \\(C_i,C_j \\in \\mathcal{C}\\).
 
 The expression describes a structural dependency between configurations, not necessarily a physical event.
 
@@ -187,9 +191,9 @@ A conventional computational model describes execution through a sequence of com
 
 For example:
 
-\[
-C_0 \rightarrow C_1 \rightarrow C_2 \rightarrow \dots
-\]
+\\[
+C_0 \\rightarrow C_1 \\rightarrow C_2 \\rightarrow \\dots
+\\]
 
 Such a sequence can be interpreted operationally as a process.
 
@@ -228,9 +232,9 @@ One possible mathematical approach is to investigate whether an appropriate rela
 
 For example, a distance function might emerge from relational connectivity:
 
-\[
-d(a,b) = \text{minimum relational path length}(a,b)
-\]
+\\[
+d(a,b) = \\text{minimum relational path length}(a,b)
+\\]
 
 This is only a preliminary construction. A physically meaningful metric would require additional conditions, including appropriate scaling behavior and compatibility with observed geometry.
 
@@ -252,19 +256,19 @@ Potentially relevant properties include:
 
 A possible mathematical representation is a partial order:
 
-\[
-\prec \ \subseteq \mathcal{E} \times \mathcal{E}
-\]
+\\[
+\\prec \\ \\subseteq \\mathcal{E} \\times \\mathcal{E}
+\\]
 
-where \(\mathcal{E}\) represents a set of emergent physical events.
+where \\(\\mathcal{E}\\) represents a set of emergent physical events.
 
 The relation:
 
-\[
-e_i \prec e_j
-\]
+\\[
+e_i \\prec e_j
+\\]
 
-would indicate that event \(e_i\) precedes event \(e_j\) in an emergent causal ordering.
+would indicate that event \\(e_i\\) precedes event \\(e_j\\) in an emergent causal ordering.
 
 However, a partial order alone does not establish physical time.
 
