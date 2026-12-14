@@ -213,7 +213,7 @@ Each rule starts at the unique `controller`. Its shared pattern follows `pc` to 
 
 The two extension rules splice the new cell between the current boundary-adjacent cell and its sentinel. On a valid deterministic table, one row and one direction match; the chain determines whether a move uses an interior or extension rule. The five bootstrap meta-rules that install these object-level rules are separate from this list.
 
-`autonomous_bootstrap.py` starts with a data-only state and uses five internal meta-rules to install that interpreter, then executes the stored table. In its graph-description mode, each meta-rule points to a rule description in the graph; the generic `construct_rule` action decodes the description and adds the validated rule. `BootstrapCertificate` checks every edge in the displayed path and the exact final rule set. The descriptions currently contain a lossless JSON copy of each target rule, so this is a constructor/serialization baseline, not spontaneous discovery or compression.
+`scripts/autonomous_bootstrap.py` starts with a data-only state and uses five internal meta-rules to install that interpreter, then executes the stored table. In its graph-description mode, each meta-rule points to a rule description in the graph; the generic `construct_rule` action decodes the description and adds the validated rule. `BootstrapCertificate` checks every edge in the displayed path and the exact final rule set. The descriptions currently contain a lossless JSON copy of each target rule, so this is a constructor/serialization baseline, not spontaneous discovery or compression.
 
 Run the built-in demonstration from the repository root:
 
@@ -221,7 +221,7 @@ Run the built-in demonstration from the repository root:
 python3 -m research.relational_evolution.model
 python3 -m research.relational_evolution.turing
 python3 -m research.relational_evolution.universal_interpreter
-python3 -m research.relational_evolution.autonomous_bootstrap
+python3 -m research.relational_evolution.scripts.autonomous_bootstrap
 ```
 
 RNF canonicalization uses color refinement plus individualization for node labels and a typed incidence graph for alpha-renaming local rule variables; it sorts left-hand node/relation conditions because they form conjunctions. The implementation keeps an eight-node default limit. Highly symmetric graphs or pattern-incidence graphs can still require substantial branching. Rule names are retained as semantic program references; alpha-renaming rule identifiers is not yet part of the equivalence relation. The current executable slice does not yet implement perturbation schedules, persistence across serialized runs, n-ary relations, or population-level reproduction.

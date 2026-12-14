@@ -36,7 +36,7 @@ as a methodological note.
 
 ## 2. Which meta-rules make a random seed yield the interpreter?
 
-`meta_search.py` compares decoders from random seeds to rule sets. All levels
+`scripts/meta_search.py` compares decoders from random seeds to rule sets. All levels
 share a skeleton (the table-lookup pattern and five rule roles), so even the
 first level is far from blind search. A rule set counts as working by
 behaviour, not by equality of text. `bits` is -log2 of the probability that a
@@ -74,7 +74,7 @@ genotype space is parameterized and hold only for these spaces.
 
 ## 3. Can selection on whole-machine tests find the rules?
 
-`curriculum.py` removes role labels and per-rule tests. The search holds at most
+`scripts/curriculum.py` removes role labels and per-rule tests. The search holds at most
 8 of the 153 valid splice-level rules, changes one rule at a time and keeps the
 change if the number of passed whole runs does not drop. 20 independent runs per
 condition, 100 tests, at most 40 000 evaluations. In the `m` suites each test

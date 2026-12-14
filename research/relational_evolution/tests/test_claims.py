@@ -10,8 +10,8 @@ from itertools import product
 
 import pytest
 
-from .. import curriculum, ktape, meta_search, nested, sequential
-from .. import autonomous_bootstrap
+from .. import ktape, nested, sequential
+from ..scripts import autonomous_bootstrap, curriculum, meta_search
 from ..constructor import CANONICAL, construct, description
 from ..model import MetaRule, SystemState, successors
 from ..turing import NEXT

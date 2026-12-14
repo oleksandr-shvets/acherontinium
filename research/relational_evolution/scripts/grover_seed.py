@@ -1,7 +1,7 @@
 """Grover search for a 6-bit interpreter seed (toy experiment).
 
 Run from the repository root (needs qiskit and qiskit-aer):
-    python -m research.relational_evolution.grover_seed
+    python -m research.relational_evolution.scripts.grover_seed
 
 Seed: for each table direction R, L, S, two bits (shift right, shift left).
 The oracle runs a reversible interpreter under the seed, marks the reference

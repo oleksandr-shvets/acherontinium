@@ -48,7 +48,7 @@ A compression criterion for a bootstrap should therefore count the constructor, 
 
 ## Random seeds
 
-How often does a uniform random seed decode to working rules? Every level below already fixes the table-lookup pattern and five rule roles. Probabilities are exact, from enumeration of each role; some genotypes are invalid and count as failures (`meta_search.py`).
+How often does a uniform random seed decode to working rules? Every level below already fixes the table-lookup pattern and five rule roles. Probabilities are exact, from enumeration of each role; some genotypes are invalid and count as failures (`scripts/meta_search.py`).
 
 | What the decoder also fixes | bits | About 1 seed in |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Testing and keeping each rule on its own changes the scaling: the expected numbe
 
 ## Selection on whole runs
 
-Here the search gets no roles and no per-rule tests (`curriculum.py`). It holds at most 8 of the 153 valid rules built with the splice primitive, changes one rule at a time and keeps the change if the number of passed runs does not drop. Each condition has 20 independent runs, 100 tests and at most 40 000 evaluations. In the `m` suites every test needs exactly m distinct correct rules.
+Here the search gets no roles and no per-rule tests (`scripts/curriculum.py`). It holds at most 8 of the 153 valid rules built with the splice primitive, changes one rule at a time and keeps the change if the number of passed runs does not drop. Each condition has 20 independent runs, 100 tests and at most 40 000 evaluations. In the `m` suites every test needs exactly m distinct correct rules.
 
 | Test suite | Runs that found all five rules |
 | --- | --- |

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .model import (
+from ..model import (
     Environment,
     MetaRule,
     Node,
@@ -14,8 +14,8 @@ from .model import (
     encode_rule_description,
     successors,
 )
-from .turing import TMTransition, TuringMachine
-from .universal_interpreter import (
+from ..turing import TMTransition, TuringMachine
+from ..universal_interpreter import (
     decode_tape,
     encode_program_and_input,
     interpreter_rules,

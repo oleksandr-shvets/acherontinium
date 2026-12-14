@@ -101,7 +101,7 @@ The compiler is machine-specific: it places the finite transition table into the
 
 The fixed interpreter is supplied with an encoded finite transition table and input. Its five rewrite rules are fixed independently of that table. Its reference runner still has configurable finite node and step budgets; the mathematical construction allows arbitrarily large finite configurations for each finite computation. The interpreter does not rewrite its own five-rule program, so it does not establish strong autonomy by itself.
 
-`autonomous_bootstrap.py` adds a constructive reachability example, formalized below. Its seed has the encoded machine table and input, a `boot` marker, no object-level rules, and five meta-rules. Each meta-rule adds one of the five fixed interpreter rules. The target rules are explicitly stored in the seed's meta-program; this is a programmed bootstrap, not spontaneous discovery.
+`scripts/autonomous_bootstrap.py` adds a constructive reachability example, formalized below. Its seed has the encoded machine table and input, a `boot` marker, no object-level rules, and five meta-rules. Each meta-rule adds one of the five fixed interpreter rules. The target rules are explicitly stored in the seed's meta-program; this is a programmed bootstrap, not spontaneous discovery.
 
 ### Fixed-interpreter correspondence
 

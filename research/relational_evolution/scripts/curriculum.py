@@ -10,7 +10,7 @@ A fast tape-level model of the rules is used; `validate_model` compares it
 with the repository's `successors`.
 
 Run from the repository root:
-    python -m research.relational_evolution.curriculum [random m1 m2 m3 m4 m5 mixed credit]
+    python -m research.relational_evolution.scripts.curriculum [random m1 m2 m3 m4 m5 mixed credit]
 """
 import random
 import sys
@@ -18,11 +18,11 @@ from dataclasses import replace
 from itertools import combinations, product
 from multiprocessing import Pool
 
-from .ktape import MOVE_LABEL, encode
+from ..ktape import MOVE_LABEL, encode
 from .meta_search import make_rule, read_back
-from .model import SystemState, successors
-from .turing import NEXT
-from .universal_interpreter import TAPE_CELL
+from ..model import SystemState, successors
+from ..turing import NEXT
+from ..universal_interpreter import TAPE_CELL
 
 LABEL_MOVE = {"right": "R", "left": "L", "stay": "S"}
 STEP = {">": 1, "<": -1}

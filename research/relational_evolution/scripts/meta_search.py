@@ -7,18 +7,18 @@ Probabilities are exact: each role's genotypes are enumerated and judged by
 behaviour with the repository's `successors`.
 
 Run from the repository root (takes a few minutes):
-    python -m research.relational_evolution.meta_search
+    python -m research.relational_evolution.scripts.meta_search
 """
 import random
 from itertools import combinations, product
 from math import log2
 
-from .constructor import adj, construct, match, retarget
-from .ktape import check, encode
-from .model import (CreateNodeEffect, NodePattern, RelationEffect, RelationPattern,
+from ..constructor import adj, construct, match, retarget
+from ..ktape import check, encode
+from ..model import (CreateNodeEffect, NodePattern, RelationEffect, RelationPattern,
                     RewriteRule, SystemState, successors)
-from .turing import NEXT
-from .universal_interpreter import CONTROLLER, TAPE_CELL
+from ..turing import NEXT
+from ..universal_interpreter import CONTROLLER, TAPE_CELL
 
 ROLES = (("right", "int"), ("right", "bnd"), ("left", "int"), ("left", "bnd"),
          ("stay", "stay"))
