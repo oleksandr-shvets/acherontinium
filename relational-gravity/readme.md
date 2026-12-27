@@ -5,7 +5,7 @@
 **Part of the UARS Theory**
 
 Status: Research Hypothesis  
-Version: 0.2.0  
+Version: 0.3.0  
 Domain: Theoretical Physics / Relational Gravity / General Relativity
 
 ---
@@ -27,19 +27,19 @@ This is a research hypothesis, not an established physical theory.
 ## Current Research State (2026-12-27)
 
 **Selected Level-1 baseline:** massless Jordan-frame Brans–Dicke scalar–tensor gravity with constant
-\(\omega_{\\mathrm{BD}}>-3/2\), zero scalar potential, positive \(\phi\), and universal
+$\omega_{\mathrm{BD}}>-3/2$, zero scalar potential, positive $\phi$, and universal
 Jordan-metric coupling of matter.
 
 **What is established within the present URG working model**
 
 - The Level-1 baseline has been made concrete by specifying an action and its field equations.
 - Matter follows Jordan-metric geodesics; the scalar is sourced by the trace of the matter stress tensor.
-- The baseline gives \(\gamma=(\omega_{\\mathrm{BD}}+1)/(\omega_{\\mathrm{BD}}+2)\) and
-  \(\beta=1\).
+- The baseline gives $\gamma=(\omega_{\mathrm{BD}}+1)/(\omega_{\mathrm{BD}}+2)$ and
+  $\beta=1$.
 - The commonly quoted Cassini uncertainty-scale constraint is translated into the approximate
-  bound \(\omega_{\\mathrm{BD}}\gtrsim4.35\times10^4\). This is not a 95% confidence interval.
-- The fixed-spatial-metric, lapse-only \(c_g\) ansatz is retained only as a rejected/restricted toy
-  model: its weak-field \(\gamma=0\) is incompatible with the light-deflection benchmark.
+  bound $\omega_{\mathrm{BD}}\gtrsim4.35\times10^4$. This is not a 95% confidence interval.
+- The fixed-spatial-metric, lapse-only $c_g$ ansatz is retained only as a rejected/restricted toy
+  model: its weak-field $\gamma=0$ is incompatible with the light-deflection benchmark.
 
 **What has not been established**
 
@@ -205,7 +205,32 @@ It does not assume that the physical spacetime of Outer Civilizations and the ac
 
 ---
 
-## 8. Research Objectives
+---
+
+## 8. Relationship to Velocity Matrix (VeloMatrix)
+
+Velocity Matrix (VeloMatrix) is a complementary mathematical research track. It investigates whether kinematic and relativistic relations among moving observers can support an operational reconstruction of local geometric information. It is not currently a derived component of URG, and its proposed emergence of inertia, mass, or gravity remains unproved.
+
+Its relativistic relational matrix is
+
+$\mathbb V_{ab}=-\frac{1}{c^2}g_{\mu\nu}u_a^\mu u_b^\nu.$
+
+For a known invertible four-velocity frame $U$, this is a Gram-matrix identity that can be algebraically inverted to recover the metric. It does not by itself establish metric-independent measurement: whether the required matrix can be obtained without metric-dependent calibration is the central operational question.
+
+Current VeloMatrix status:
+
+- VM-M01-A Doppler-based reconstruction is formalized but has not been physically conducted.
+- VM-M01-C matrix-consistency testing is the accepted next step, including symmetry, rank, Lorentzian signature, noise sensitivity, and observer-subset stability.
+- Minkowski reconstruction has a reported numerical error of approximately $7.77\times10^{-16}$ in the tested setup. This is a numerical consistency result, not experimental validation or independent metric detection.
+- Metric-independent measurement, Schwarzschild/full-GR reconstruction, and the emergence of inertia, mass, or gravity remain open.
+
+The interface with URG is exploratory. VeloMatrix asks whether geometry can be reconstructed from operational motion relations; URG asks what gravitational dynamics apply to an effective Level-1 metric and how that level could emerge from UARS Level 0. The URG-05 metric-free, dual, and holonomy work may connect these questions, but no formal bridge has yet been established.
+
+See [the VeloMatrix theory note](../research/velocity-matrix/VELOCITY_MATRIX_THEORY.md) and [the VeloMatrix research status](../research/velocity-matrix/VELOCITY_MATRIX_STATUS.md).
+
+---
+
+## 9. Research Objectives
 
 The development of URG is divided into several research stages.
 
@@ -252,7 +277,7 @@ Investigate whether the framework can describe:
 
 ---
 
-## 9. Open Research Questions
+## 10. Open Research Questions
 
 The following questions remain unresolved.
 
@@ -266,7 +291,7 @@ These questions define the research program.
 
 ---
 
-## 10. Fundamental Research Principle
+## 11. Fundamental Research Principle
 
 URG does not seek to reject the experimental success of General Relativity.
 
@@ -286,13 +311,13 @@ The physical validity of the second interpretation must be established through m
 
 ---
 
-## 11. Core Statement
+## 12. Core Statement
 
 > UARS Level 0 is atemporal. Conditional on an emergent Level 1, URG investigates whether gravitational effects can be represented by field-dependent causal propagation and effective geometry. The Level-0/Level-1 bridge remains undriven, and the Level-1 geometry may be curved.
 
 ---
 
-## 12. Status and Scientific Position
+## 13. Status and Scientific Position
 
 UARS Relational Gravity is a speculative theoretical research hypothesis.
 
@@ -310,7 +335,7 @@ The objective is to develop a rigorous mathematical framework before making clai
 
 ---
 
-## 13. Terminology
+## 14. Terminology
 
 | Term | Definition |
 |---|---|
@@ -318,7 +343,7 @@ The objective is to develop a rigorous mathematical framework before making clai
 | Jordan metric | Effective L1 metric to which matter is universally coupled in the selected baseline |
 | Causal Relation | Physical causal connection between events |
 | Causal Propagation | Realization of causal influence |
-| \(c_g\) | Coordinate-dependent signal speed parameter where used; not a varying locally measured light speed in the selected baseline |
+| $c_g$ | Coordinate-dependent signal speed parameter where used; not a varying locally measured light speed in the selected baseline |
 | Effective Geometry | Geometric representation of causal relationships |
 | Gravitational Constraint | Modification of causal propagation conditions |
 
