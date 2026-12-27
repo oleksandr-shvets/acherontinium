@@ -30,12 +30,33 @@ the distinctive UARS-to-gravity mechanism and an independently testable URG pred
 | L0→L1 interface | Conditional emergence of effective events, causal order, clocks, propagation, and metric description | Not derived |
 | Level 1 | Effective causal-metric description; geometry may be dynamic or curved | Conceptual framework |
 | URG baseline | Massless Jordan-frame Brans–Dicke model | Specified working model |
-| Observable sector | PPN and weak-field tests, with further strong-field/GW/cosmological tests pending | Partially assessed |
+| Observable sector | PPN and weak-field tests, with further strong-field/GW/cosmological tests pending | Partially assessed |\n| VeloMatrix interface | Relational velocity matrix and operational geometry reconstruction | Formal framework; experimental independence and GR extension open |
 
 URG does not assert that spacetime is the Level-0 substrate, nor that the effective Level-1 geometry
 must be static. It also does not assume a varying *locally measured* vacuum speed of light.
 
-## 3. Selected Level-1 model
+## 3. Related research track: Velocity Matrix (VeloMatrix)
+
+VeloMatrix is a complementary mathematical project, not a completed derivation within URG. It studies whether motion relations among observers can be organized into a relativistic Gram matrix and whether that information can support an operational reconstruction of local geometry.
+
+The relativistic matrix is
+
+$\mathbb V_{ab}=-\frac{1}{c^2}g_{\mu\nu}u_a^\mu u_b^\nu.$
+
+For a known invertible four-velocity frame, this is an algebraic identity that permits metric reconstruction. It does not prove that the metric has been measured independently of metric-dependent calibration or inference.
+
+**Current VeloMatrix status:**
+
+- VM-M01-A Doppler-based reconstruction is formalized but not physically conducted.
+- VM-M01-C matrix-consistency testing is the accepted next task.
+- Minkowski reconstruction has a reported numerical error of approximately $7.77\times10^{-16}$ in the tested setup; this is numerical consistency, not experimental validation.
+- Metric-independent measurement remains unresolved; Schwarzschild/full-GR reconstruction and mass/gravity emergence remain incomplete or unproved.
+
+The possible connection is through URG-05, which explores metric-free, dual, and holonomy reconstruction. This interface is exploratory: VeloMatrix does not currently derive the URG Brans–Dicke baseline, and URG does not yet supply a formal derivation of the VeloMatrix reconstruction programme.
+
+See [the VeloMatrix theory note](../research/velocity-matrix/VELOCITY_MATRIX_THEORY.md) and [the VeloMatrix research status](../research/velocity-matrix/VELOCITY_MATRIX_STATUS.md).
+
+## 4. Selected Level-1 model
 
 The selected baseline uses:
 
@@ -70,7 +91,7 @@ Matter, clocks, and electromagnetic signals couple to the same Jordan metric. Te
 its geodesics. In this setup the locally measured vacuum light speed is the metric light speed;
 coordinate propagation speeds may vary with coordinates and metric components.
 
-## 4. What has been achieved
+## 5. What has been achieved
 
 ### 4.1 Conceptual correction
 
@@ -113,7 +134,7 @@ ds^2=-c_g^2(\Phi)dt^2+h_{ij}dx^idx^j
 with fixed spatial metric remains only as a restricted toy model. Its weak-field PPN value
 $\gamma=0$ fails the observed light-deflection benchmark. It is not the selected URG baseline.
 
-## 5. What the current model does and does not establish
+## 6. What the current model does and does not establish
 
 **It does establish, at the level of the selected model:**
 
@@ -137,7 +158,7 @@ The README refers to a separate `derivations.md` for weak-field calculations. Th
 of the supplied source material for this report, so its detailed derivations have not been audited
 here.
 
-## 6. Open research questions
+## 7. Open research questions
 
 1. What mathematical structure maps the atemporal Level-0 relational substrate to Level-1 causal
    order, clocks, propagation, and effective metric geometry?
@@ -151,7 +172,7 @@ here.
    and what are the precise reconstruction assumptions?
 6. What prediction, if any, distinguishes URG from the underlying BD baseline and from GR?
 
-## 7. Recommended next work, in dependency order
+## 8. Recommended next work, in dependency order
 
 | Priority | Work item | Expected output |
 |---|---|---|
@@ -165,7 +186,7 @@ here.
 The order matters: do not present a UARS derivation or novel URG prediction before the relevant
 mathematical work exists.
 
-## 8. Suggested repository/document structure
+## 9. Suggested repository/document structure
 
 - `README.md` — concise project definition, selected baseline, current status, limitations, and roadmap.
 - `derivations.md` — detailed calculations, with assumptions and reproducibility checks.
@@ -173,7 +194,7 @@ mathematical work exists.
 - Future notes should separate (a) UARS foundational claims, (b) assumptions of the chosen
   Level-1 model, (c) standard consequences of Brans–Dicke theory, and (d) genuinely new URG results.
 
-## 9. Scientific positioning
+## 10. Scientific positioning
 
 URG should continue to be presented as a speculative research hypothesis. It does not currently
 constitute an experimentally validated alternative to GR. Its near-term value is to provide a
