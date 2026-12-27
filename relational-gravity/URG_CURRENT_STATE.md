@@ -39,11 +39,11 @@ must be static. It also does not assume a varying *locally measured* vacuum spee
 
 The selected baseline uses:
 
-- Positive scalar field \(\phi\).
-- Constant Brans–Dicke coupling \(\omega_{\mathrm{BD}}>-3/2\).
+- Positive scalar field $\phi$.
+- Constant Brans–Dicke coupling $\omega_{\mathrm{BD}}>-3/2$.
 - Zero scalar potential.
 - Universal coupling of matter to the Jordan-frame metric.
-- Units \(c=1\) and signature \((-+++)\).
+- Units $c=1$ and signature $(-+++)$.
 
 The action is
 
@@ -93,7 +93,7 @@ For the massless constant-coupling BD baseline, the README gives
 \]
 
 Using the commonly quoted Cassini uncertainty-scale value
-\(|\gamma-1|\lesssim2.3\times10^{-5}\) gives approximately
+$|\gamma-1|\lesssim2.3\times10^{-5}$ gives approximately
 
 \[
 \omega_{\mathrm{BD}}\gtrsim4.35\times10^4.
@@ -111,7 +111,7 @@ ds^2=-c_g^2(\Phi)dt^2+h_{ij}dx^idx^j
 \]
 
 with fixed spatial metric remains only as a restricted toy model. Its weak-field PPN value
-\(\gamma=0\) fails the observed light-deflection benchmark. It is not the selected URG baseline.
+$\gamma=0$ fails the observed light-deflection benchmark. It is not the selected URG baseline.
 
 ## 5. What the current model does and does not establish
 
@@ -119,8 +119,8 @@ with fixed spatial metric remains only as a restricted toy model. Its weak-field
 
 - A definite action and a stated set of field equations.
 - Universal Jordan-metric matter coupling.
-- The model's PPN expressions for \(\gamma\) and \(\beta\).
-- A useful approximate Cassini-scale lower bound on \(\omega_{\mathrm{BD}}\).
+- The model's PPN expressions for $\gamma$ and $\beta$.
+- A useful approximate Cassini-scale lower bound on $\omega_{\mathrm{BD}}$.
 - Luminal vacuum characteristics for tensor and scalar modes in the stated massless model.
 
 **It does not establish:**
@@ -156,7 +156,7 @@ here.
 | Priority | Work item | Expected output |
 |---|---|---|
 | P0 | Audit `derivations.md` against the action and conventions | Verified derivation note with assumptions and checks |
-| P1 | Complete weak-field metric and PPN audit | Explicit \(\gamma,\beta\), deflection, Shapiro delay, redshift, and orbit comparison |
+| P1 | Complete weak-field metric and PPN audit | Explicit $\gamma,\beta$, deflection, Shapiro delay, redshift, and orbit comparison |
 | P2 | Check independent observational sectors | Constraint matrix covering solar system, binary pulsars, GW propagation/radiation, cosmology |
 | P3 | Solve representative strong-field systems | Clearly scoped compact-object and binary results, or documented exclusions |
 | P4 | Formalize the UARS L0→L1 map | Definitions, assumptions, and a derivation or explicit no-go/unknown result |
