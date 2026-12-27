@@ -5,7 +5,7 @@
 **Part of the UARS Theory**
 
 Status: Research Hypothesis  
-Version: 0.1.0  
+Version: 0.2.0  
 Domain: Theoretical Physics / Relational Gravity / General Relativity
 
 ---
@@ -23,6 +23,53 @@ The central hypothesis is:
 URG v1 tests whether the specified Brans–Dicke baseline recovers established GR predictions within observational bounds. It has no independent URG field equations.
 
 This is a research hypothesis, not an established physical theory.
+
+## Current Research State (2026-12-27)
+
+**Selected Level-1 baseline:** massless Jordan-frame Brans–Dicke scalar–tensor gravity with constant
+\(\omega_{\\mathrm{BD}}>-3/2\), zero scalar potential, positive \(\phi\), and universal
+Jordan-metric coupling of matter.
+
+**What is established within the present URG working model**
+
+- The Level-1 baseline has been made concrete by specifying an action and its field equations.
+- Matter follows Jordan-metric geodesics; the scalar is sourced by the trace of the matter stress tensor.
+- The baseline gives \(\gamma=(\omega_{\\mathrm{BD}}+1)/(\omega_{\\mathrm{BD}}+2)\) and
+  \(\beta=1\).
+- The commonly quoted Cassini uncertainty-scale constraint is translated into the approximate
+  bound \(\omega_{\\mathrm{BD}}\gtrsim4.35\times10^4\). This is not a 95% confidence interval.
+- The fixed-spatial-metric, lapse-only \(c_g\) ansatz is retained only as a rejected/restricted toy
+  model: its weak-field \(\gamma=0\) is incompatible with the light-deflection benchmark.
+
+**What has not been established**
+
+- No derivation of Level 1 from the atemporal UARS Level-0 substrate exists yet.
+- No independent URG field equations or novel observable effect have been derived. The current
+  Level-1 predictions are Brans–Dicke predictions.
+- The selected model has not been demonstrated to satisfy the full set of solar-system,
+  binary-pulsar, strong-field, gravitational-wave, and cosmological constraints.
+- A source-dependent scalar-radiation amplitude, detector strain, and binary waveform have not
+  been calculated.
+- The README refers to `derivations.md`; the current-state update does not independently certify
+  that file's contents or reproduce its calculations.
+
+**Immediate research priorities**
+
+1. Audit the derivations and conventions (action variation, signs, units, PPN definitions, and
+   Cassini constraint interpretation).
+2. Complete a transparent weak-field solution and compare all relevant PPN observables.
+3. Test the model against independent binary-pulsar and gravitational-wave constraints.
+4. Develop strong-field and cosmological solutions, or document where the massless constant-coupling
+   baseline is excluded.
+5. Formulate a mathematically explicit L0-to-L1 emergence map; do not identify the Brans–Dicke
+   baseline with a derivation from UARS.
+6. Only then assess whether a distinct, testable URG prediction exists beyond the selected
+   Brans–Dicke model.
+
+The current baseline is therefore a **constrained phenomenological Level-1 implementation of the
+URG interpretation**, not yet a derived UARS gravity theory or a validated alternative to GR.
+
+
 
 ---
 
@@ -281,4 +328,4 @@ The objective is to develop a rigorous mathematical framework before making clai
 **Research Domain:** Relational Gravity  
 **Concept:** UARS Relational Gravity (URG)  
 **Status:** Research Hypothesis  
-**Version:** 0.1.0
+**Version:** 0.2.0
