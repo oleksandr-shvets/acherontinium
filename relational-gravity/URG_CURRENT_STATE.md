@@ -30,7 +30,8 @@ the distinctive UARS-to-gravity mechanism and an independently testable URG pred
 | L0→L1 interface | Conditional emergence of effective events, causal order, clocks, propagation, and metric description | Not derived |
 | Level 1 | Effective causal-metric description; geometry may be dynamic or curved | Conceptual framework |
 | URG baseline | Massless Jordan-frame Brans–Dicke model | Specified working model |
-| Observable sector | PPN and weak-field tests, with further strong-field/GW/cosmological tests pending | Partially assessed |\n| VeloMatrix interface | Relational velocity matrix and operational geometry reconstruction | Formal framework; experimental independence and GR extension open |
+| Observable sector | PPN and weak-field tests, with further strong-field/GW/cosmological tests pending | Partially assessed |
+| VeloMatrix interface | Relational velocity matrix and operational geometry reconstruction | Formal framework; experimental independence and GR extension open |
 
 URG does not assert that spacetime is the Level-0 substrate, nor that the effective Level-1 geometry
 must be static. It also does not assume a varying *locally measured* vacuum speed of light.
@@ -39,9 +40,9 @@ must be static. It also does not assume a varying *locally measured* vacuum spee
 
 VeloMatrix is a complementary mathematical project, not a completed derivation within URG. It studies whether motion relations among observers can be organized into a relativistic Gram matrix and whether that information can support an operational reconstruction of local geometry.
 
-The relativistic matrix is
+The relativistic matrix is defined as
 
-$\mathbb V_{ab}=-\frac{1}{c^2}g_{\mu\nu}u_a^\mu u_b^\nu.$
+$$\mathbb V_{ab}=-\frac{1}{c^2}g_{\mu\nu}u_a^\mu u_b^\nu.$$
 
 For a known invertible four-velocity frame, this is an algebraic identity that permits metric reconstruction. It does not prove that the metric has been measured independently of metric-dependent calibration or inference.
 
@@ -54,7 +55,7 @@ For a known invertible four-velocity frame, this is an algebraic identity that p
 
 The possible connection is through URG-05, which explores metric-free, dual, and holonomy reconstruction. This interface is exploratory: VeloMatrix does not currently derive the URG Brans–Dicke baseline, and URG does not yet supply a formal derivation of the VeloMatrix reconstruction programme.
 
-See [the VeloMatrix theory note](../research/velocity-matrix/VELOCITY_MATRIX_THEORY.md) and [the VeloMatrix research status](../research/velocity-matrix/VELOCITY_MATRIX_STATUS.md).
+See `research/velocity-matrix/VELOCITY_MATRIX_THEORY.md` and `research/velocity-matrix/VELOCITY_MATRIX_STATUS.md` for the dedicated notes.
 
 ## 4. Selected Level-1 model
 
@@ -68,24 +69,24 @@ The selected baseline uses:
 
 The action is
 
-\[
+$$
 S=\frac{1}{16\pi}\int d^4x\sqrt{-g}
 \left[\phi R-\frac{\omega_{\mathrm{BD}}}{\phi}
 \nabla_\mu\phi\nabla^\mu\phi\right]+S_m[g_{\mu\nu},\psi].
-\]
+$$
 
 The supplied README records the corresponding metric and scalar equations:
 
-\[
+$$
 G_{\mu\nu}=\frac{8\pi}{\phi}T_{\mu\nu}
 +\frac{\omega_{\mathrm{BD}}}{\phi^2}
 \left(\nabla_\mu\phi\nabla_\nu\phi-\frac12g_{\mu\nu}(\nabla\phi)^2\right)
 +\frac{1}{\phi}\left(\nabla_\mu\nabla_\nu\phi-g_{\mu\nu}\Box\phi\right),
-\]
+$$
 
-\[
+$$
 \Box\phi=\frac{8\pi T}{2\omega_{\mathrm{BD}}+3}.
-\]
+$$
 
 Matter, clocks, and electromagnetic signals couple to the same Jordan metric. Test bodies follow
 its geodesics. In this setup the locally measured vacuum light speed is the metric light speed;
@@ -108,17 +109,17 @@ well-defined comparisons with GR and existing constraints.
 
 For the massless constant-coupling BD baseline, the README gives
 
-\[
+$$
 \gamma=\frac{\omega_{\mathrm{BD}}+1}{\omega_{\mathrm{BD}}+2},
 \qquad \beta=1.
-\]
+$$
 
 Using the commonly quoted Cassini uncertainty-scale value
 $|\gamma-1|\lesssim2.3\times10^{-5}$ gives approximately
 
-\[
+$$
 \omega_{\mathrm{BD}}\gtrsim4.35\times10^4.
-\]
+$$
 
 This is an approximate scale inferred from the quoted uncertainty, **not a 95% confidence interval**.
 It is an observational constraint on the chosen BD model, not a parameter derived from UARS.
@@ -127,9 +128,9 @@ It is an observational constraint on the chosen BD model, not a parameter derive
 
 The lapse-only ansatz
 
-\[
+$$
 ds^2=-c_g^2(\Phi)dt^2+h_{ij}dx^idx^j
-\]
+$$
 
 with fixed spatial metric remains only as a restricted toy model. Its weak-field PPN value
 $\gamma=0$ fails the observed light-deflection benchmark. It is not the selected URG baseline.

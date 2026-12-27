@@ -205,28 +205,26 @@ It does not assume that the physical spacetime of Outer Civilizations and the ac
 
 ---
 
----
-
 ## 8. Relationship to Velocity Matrix (VeloMatrix)
 
-Velocity Matrix (VeloMatrix) is a complementary mathematical research track. It investigates whether kinematic and relativistic relations among moving observers can support an operational reconstruction of local geometric information. It is not currently a derived component of URG, and its proposed emergence of inertia, mass, or gravity remains unproved.
+Velocity Matrix (VeloMatrix) is a complementary mathematical research track that investigates whether kinematic and relativistic relations among moving observers can support an operational reconstruction of local geometric information. It is not currently a derived component of URG, and its proposed emergence of inertia, mass, or gravity remains unproved.
 
-Its relativistic relational matrix is
+Its relativistic relational matrix is defined by
 
-$\mathbb V_{ab}=-\frac{1}{c^2}g_{\mu\nu}u_a^\mu u_b^\nu.$
+$$\mathbb V_{ab}=-\frac{1}{c^2}g_{\mu\nu}u_a^\mu u_b^\nu.$$
 
-For a known invertible four-velocity frame $U$, this is a Gram-matrix identity that can be algebraically inverted to recover the metric. It does not by itself establish metric-independent measurement: whether the required matrix can be obtained without metric-dependent calibration is the central operational question.
+For a known invertible four-velocity frame $U$, this is a Gram-matrix identity that can be algebraically inverted to recover the metric. That identity does not by itself establish metric-independent measurement: whether the required matrix can be obtained without metric-dependent calibration is the central operational question.
 
-Current VeloMatrix status:
+The current VeloMatrix work status is:
 
 - VM-M01-A Doppler-based reconstruction is formalized but has not been physically conducted.
 - VM-M01-C matrix-consistency testing is the accepted next step, including symmetry, rank, Lorentzian signature, noise sensitivity, and observer-subset stability.
-- Minkowski reconstruction has a reported numerical error of approximately $7.77\times10^{-16}$ in the tested setup. This is a numerical consistency result, not experimental validation or independent metric detection.
+- Minkowski reconstruction has a reported numerical error of approximately $7.77\times10^{-16}$ in the tested setup; this is a numerical consistency result, not experimental validation or independent metric detection.
 - Metric-independent measurement, Schwarzschild/full-GR reconstruction, and the emergence of inertia, mass, or gravity remain open.
 
 The interface with URG is exploratory. VeloMatrix asks whether geometry can be reconstructed from operational motion relations; URG asks what gravitational dynamics apply to an effective Level-1 metric and how that level could emerge from UARS Level 0. The URG-05 metric-free, dual, and holonomy work may connect these questions, but no formal bridge has yet been established.
 
-See [the VeloMatrix theory note](../research/velocity-matrix/VELOCITY_MATRIX_THEORY.md) and [the VeloMatrix research status](../research/velocity-matrix/VELOCITY_MATRIX_STATUS.md).
+See [`VELOCITY_MATRIX_THEORY.md`](../research/velocity-matrix/VELOCITY_MATRIX_THEORY.md) and [`VELOCITY_MATRIX_STATUS.md`](../research/velocity-matrix/VELOCITY_MATRIX_STATUS.md) for the separate theory and status notes.
 
 ---
 
